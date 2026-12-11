@@ -831,6 +831,13 @@ main > ul:not(.book-outline) > li:not(.panel):not(:has(button)) {
   font-size: var(--text-micro); font-weight: 600;
 }
 .flash-actions button { flex: 1; }
+.flash-face { transform-origin: center; backface-visibility: hidden; }
+.flash-face.flip-out { animation: flipout .16s ease-in forwards; }
+.flash-face.flip-in { animation: flipin .2s ease-out; }
+.flash-face.card-next { animation: cardnext .24s ease-out; }
+@keyframes flipout { to { transform: perspective(900px) rotateY(90deg); } }
+@keyframes flipin { from { transform: perspective(900px) rotateY(-90deg); } }
+@keyframes cardnext { from { transform: translateX(40%) rotate(4deg); opacity: 0; } }
 
 .backup-text {
   width: 100%; min-height: 9rem; margin-block: var(--space-md); padding: var(--space-md);
@@ -1645,6 +1652,7 @@ function bookIntroduction(intro) {
   });
 }
 
+let cardEnter = "";
 function flashCards(book, record) {
   const total = book.questionIds.length;
   if (!total) {
@@ -1665,10 +1673,27 @@ function flashCards(book, record) {
     render();
     app.querySelector(selector)?.focus({ preventScroll: true });
   }
+  // 카드 뒤집기: 반쯤(90°) 돌아 옆면이 됐을 때 내용을 바꾸고, 나머지 반을 돌려 새 면을 보여 준다.
   const face = button("", () => {
-    deck.flipped = !deck.flipped;
-    refresh(".flash-face");
+    if (face.classList.contains("flip-out")) return;
+    let done = false;
+    const turn = () => {
+      if (done) return;
+      done = true;
+      deck.flipped = !deck.flipped;
+      cardEnter = "flip-in";
+      refresh(".flash-face");
+    };
+    if (calm) return turn();
+    face.classList.remove("flip-in", "card-next");
+    face.classList.add("flip-out");
+    face.addEventListener("animationend", turn, { once: true });
+    setTimeout(turn, 400); // 애니메이션 끝 신호가 안 와도 멈추지 않게
   }, "flash-face");
+  if (cardEnter) {
+    face.classList.add(cardEnter);
+    cardEnter = "";
+  }
   face.setAttribute("aria-pressed", String(deck.flipped));
   face.append(node("span", deck.flipped ? "뒷면 · 탭하여 질문 보기" : "앞면 · 탭하여 정답 보기", "flash-side"));
   if (deck.flipped) {
@@ -1684,6 +1709,7 @@ function flashCards(book, record) {
     const id = deck.ids.shift();
     if (!known) deck.ids.push(id);
     deck.flipped = false;
+    if (!calm) cardEnter = "card-next";
     refresh(".flash-face");
     if (!deck.ids.length) confetti();
   }
