@@ -1,5 +1,6 @@
-const cacheName = "bible-quiz-7a9e8ac06fb96109";
 const scope = self.registration.scope;
+const cachePrefix = "bible-quiz-" + encodeURIComponent(new URL(scope).pathname) + ":";
+const cacheName = cachePrefix + "af5ffce6a185fc42";
 const assets = ["index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png"]
   .map(path => new URL(path, scope).href);
 self.addEventListener("install", event => {
@@ -7,7 +8,7 @@ self.addEventListener("install", event => {
 });
 self.addEventListener("activate", event => {
   event.waitUntil(caches.keys().then(keys => Promise.all(keys
-    .filter(key => key.startsWith("bible-quiz-") && key !== cacheName)
+    .filter(key => key.startsWith(cachePrefix) && key !== cacheName)
     .map(key => caches.delete(key)))).then(() => self.clients.claim()));
 });
 self.addEventListener("fetch", event => {
@@ -21,7 +22,7 @@ self.addEventListener("fetch", event => {
     const cache = await caches.open(cacheName);
     const cached = await cache.match(key);
     const network = fetch(request).then(async response => {
-      if (response.ok) await cache.put(key, response.clone());
+      if (response.ok) await cache.put(key, response.clone()).catch(() => {});
       return response.ok || !cached ? response : cached;
     });
     if (!cached) return network;
