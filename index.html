@@ -145,6 +145,20 @@ li { margin-block: 0.4rem; }
 @keyframes pop { 0% { transform: scale(.96); } 60% { transform: scale(1.04); } 100% { transform: scale(1); } }
 .shake { animation: shake .4s; }
 @keyframes shake { 20%,60% { transform: translateX(-7px); } 40%,80% { transform: translateX(7px); } }
+.quake { animation: quake .5s cubic-bezier(.36,.07,.19,.97); }
+@keyframes quake {
+  0% { transform: none; }
+  10% { transform: translate(-16px, 4px) rotate(-1.2deg); }
+  25% { transform: translate(14px, -4px) rotate(1deg); }
+  40% { transform: translate(-10px, 3px) rotate(-.6deg); }
+  55% { transform: translate(8px, -2px) rotate(.4deg); }
+  70% { transform: translate(-5px, 1px); }
+  85% { transform: translate(2px, 0); }
+  100% { transform: none; }
+}
+.kbd-hint { display: none; flex-basis: 100%; order: 9; font-size: 0.8rem; color: var(--muted); text-align: center; margin: 0.1rem 0 0; }
+.kbd-hint kbd { font: inherit; font-weight: 700; padding: 0 0.35rem; border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 0.3rem; background: var(--paper); }
+@media (hover: hover) and (pointer: fine) { .kbd-hint { display: block; } }
 
 #fx-layer { position: fixed; inset: 0; pointer-events: none; z-index: 100; overflow: hidden; }
 #fx-layer canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -338,6 +352,12 @@ function confetti(amount = 140) {
     if (t < 1800) requestAnimationFrame(frame); else canvas.remove();
   })(start);
 }
+function quake() {
+  app.classList.remove("quake");
+  void app.offsetWidth;
+  app.classList.add("quake");
+  app.addEventListener("animationend", () => app.classList.remove("quake"), { once: true });
+}
 function flash(good) {
   if (calm) return;
   document.body.classList.remove("flash-good", "flash-bad");
@@ -406,7 +426,7 @@ function celebrate(fx) {
     sfx.wrong();
     buzz([40, 40, 40]);
     flash(false);
-    app.querySelector(".choices, .answer-form, #feedback")?.classList.add("shake");
+    quake();
     if (fx.lostCombo >= 3) fxText(`💔 ${fx.lostCombo}연속 끊김`, "float", 1200);
   }
   let delay = 350;
@@ -834,6 +854,9 @@ function quiz(items, record, label, finish) {
   next.disabled = index + 1 === items.length;
   nav.append(previous, next);
   if (count.total === items.length) nav.append(button("결과 보기", finish, "primary"));
+  const hint = node("p", undefined, "kbd-hint");
+  hint.innerHTML = "<kbd>1</kbd>~<kbd>4</kbd> 보기 선택 · <kbd>Enter</kbd> 다음 문제 · <kbd>←</kbd><kbd>→</kbd> 이전/다음";
+  nav.append(hint);
   app.append(nav);
 
   const details = node("details", undefined, "panel");
@@ -933,11 +956,13 @@ function speedAnswer(question, value) {
     flash(false);
     fxText("−2초", "float", 900);
   }
+  const wrongPick = !correct;
   g.answered += 1;
   g.days[today()] = (g.days[today()] || 0) + 1;
   if (correct) g.correct += 1;
   save();
   render();
+  if (wrongPick) quake();
   setTimeout(() => {
     if (!speed || speed.done || view.screen !== "speed") return;
     speed.index += 1;
@@ -996,12 +1021,47 @@ function speedScreen() {
     choices.append(option);
   });
   app.append(choices);
-  if (speed.picked !== null && speed.picked !== question.answer) choices.classList.add("shake");
   const quit = button("그만하기", () => { speed.endAt = Date.now(); finishSpeed(); });
+  const speedHint = node("p", undefined, "kbd-hint");
+  speedHint.innerHTML = "<kbd>1</kbd>~<kbd>4</kbd> 키로 바로 답하기";
+  app.append(speedHint);
   const nav = node("div", undefined, "nav row split");
   nav.append(quit);
   app.append(nav);
 }
+
+/* ───────────── 키보드: 1~4 선택, Enter 다음, ←→ 이동 ───────────── */
+function clickButton(name) {
+  const target = [...app.querySelectorAll("button")].find(el => el.textContent.trim() === name && !el.disabled);
+  if (target) { target.click(); return true; }
+  return false;
+}
+document.addEventListener("keydown", event => {
+  if (event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return;
+  const tag = event.target.tagName;
+  if (tag === "INPUT" || tag === "TEXTAREA" || event.target.isContentEditable) return;
+  const screen = view.screen;
+  if (!["quiz", "review", "speed"].includes(screen)) return;
+  if (/^[1-4]$/.test(event.key)) {
+    const option = app.querySelectorAll(".choices button")[Number(event.key) - 1];
+    if (option && !option.disabled) { event.preventDefault(); option.click(); }
+    return;
+  }
+  if (screen === "speed") {
+    if (event.key === "Enter" && speed?.done && !["BUTTON", "A", "SUMMARY"].includes(tag)) { event.preventDefault(); startSpeed(); }
+    return;
+  }
+  if (event.key === "Enter" && !["BUTTON", "A", "SUMMARY"].includes(tag)) {
+    const question = app.querySelector("#feedback");
+    if (!question) return;
+    event.preventDefault();
+    if (!clickButton("다음")) clickButton("결과 보기");
+  } else if (event.key === "ArrowRight") {
+    if (clickButton("다음")) event.preventDefault();
+  } else if (event.key === "ArrowLeft") {
+    if (clickButton("이전")) event.preventDefault();
+  }
+});
 
 function render() {
   app.replaceChildren();
