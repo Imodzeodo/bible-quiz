@@ -1237,7 +1237,19 @@ async function save() {
   }
 }
 
-async function go(next, persist = true) {
+// 화면 이동을 브라우저 기록에 남겨 사파리의 쓸어 넘기기·뒤로/앞으로 가기가 앱 화면 사이에서 동작하게 한다.
+function remember(next) {
+  if (JSON.stringify(history.state?.view) !== JSON.stringify(next)) history.pushState({ view: next }, "");
+}
+window.addEventListener("popstate", event => {
+  const next = event.state?.view;
+  if (!next) return;
+  // 번개 퀴즈는 끝난 판으로 되돌아갈 수 없으므로 앞으로 가기로 오면 홈을 보여 준다.
+  go(next.screen === "speed" ? { screen: "home" } : next, true, false);
+});
+
+async function go(next, persist = true, push = true) {
+  if (push) remember(next);
   view = next;
   showGrid = false;
   if (persist) await save();
@@ -2253,6 +2265,7 @@ if (["http:", "https:"].includes(location.protocol)) {
   }
 }
 if (migrated) save();
+history.replaceState({ view }, "");
 render();
 </script>
 </body>
