@@ -1018,14 +1018,14 @@ main .bigbtns button.srs-launch.srs-done:disabled {
 
 .backup-text {
   width: 100%; min-height: 9rem; margin-block: var(--space-md); padding: var(--space-md);
-  font: var(--text-body-sm)/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+  font: 16px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; /* iOS는 16px 미만 입력칸을 누르면 화면을 확대한다 */
   background: var(--surface-soft); color: var(--ink);
   border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
 }
 .offline-status { font-weight: 600; color: var(--right); }
 
 /* ───── gesture ───── */
-html { overflow-x: clip; }
+html, body { overflow-x: clip; }
 body { touch-action: pan-y pinch-zoom; }
 
 .flash-face {
@@ -1258,22 +1258,50 @@ function addBookFields(record) {
   }
   addReviewFields(record);
   addExamFields(record);
+  if (needsGameTotals(record)) {
+    const totals = Object.values(record.rounds).reduce((sum, round) => {
+      for (const answer of Object.values(round.answers ?? {})) {
+        if (typeof answer?.correct !== "boolean") continue;
+        sum.answered += 1;
+        sum.correct += Number(answer.correct);
+      }
+      return sum;
+    }, { answered: 0, correct: 0 });
+    record.game ??= {};
+    record.game.answered = totals.answered;
+    record.game.correct = totals.correct;
+  }
   return record;
+}
+
+function needsGameTotals(record) {
+  return !(record.game?.answered || record.game?.correct) &&
+    Object.values(record.rounds).some(round => Object.keys(round.answers ?? {}).length > 0);
 }
 
 let state = emptyState();
 let migrated = false;
 let lastSavedRaw = null;
+// 오래된 iOS에는 crypto.randomUUID가 없다. 불러오기 중 예외가 나면 빈 기록으로 덮어쓸 수 있으므로 대체값을 쓴다.
+function uid() {
+  return crypto.randomUUID?.() ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+}
 try {
   lastSavedRaw = localStorage.getItem(storageKey);
   const stored = JSON.parse(lastSavedRaw);
   if (stored?.rounds && stored?.wrong && stored?.view) {
     migrated = stored.books === undefined || stored.mastery === undefined || needsReviewMigration(stored) ||
-      stored.exams === undefined || stored.exam === undefined;
+      stored.exams === undefined || stored.exam === undefined || needsGameTotals(stored) ||
+      (isReviewSession(stored.view) && !stored.view.sessionId);
     state = addBookFields(stored);
   }
 } catch {
   // 저장 공간에 접근할 수 없는 경우에도 현재 창에서 퀴즈를 풀 수 있다.
+  // 저장된 기록을 읽다 실패했다면 원본을 따로 보관하고, 이 창이 빈 기록으로 덮어쓰지 못하게 한다.
+  if (lastSavedRaw) {
+    try { localStorage.setItem(`${storageKey}.rescue`, lastSavedRaw); } catch {}
+    lastSavedRaw = "\u0000load-failed";
+  }
 }
 const roundById = new Map(rounds.map(round => [round.id, round]));
 let view = state.view;
@@ -1538,9 +1566,11 @@ function button(label, action, css) {
   return element;
 }
 
-async function writeState(replacement) {
+async function writeState(replacement, update) {
   const write = () => {
-    if (localStorage.getItem(storageKey) !== lastSavedRaw) return false;
+    const changed = localStorage.getItem(storageKey) !== lastSavedRaw;
+    if (changed && (!update || !adoptStored())) return false;
+    if (update && !update(changed)) return false;
     const raw = JSON.stringify(replacement ?? state);
     localStorage.setItem(storageKey, raw);
     lastSavedRaw = raw;
@@ -1559,20 +1589,37 @@ function adoptStored() {
     const raw = localStorage.getItem(storageKey);
     const stored = JSON.parse(raw);
     if (!(stored?.rounds && stored?.wrong && stored?.view)) return false;
+    const previousExam = state.exam;
     lastSavedRaw = raw;
     state = addBookFields(stored);
+    view = resolveReviewView(view);
+    if (view.screen === "exam" && previousExam && !state.exam) {
+      const id = examRecordId(previousExam);
+      if (state.exams.some(record => record.id === id)) {
+        view = { screen: "exam-result", id };
+      }
+    }
     return true;
   } catch {
     return false;
   }
 }
+function hasStoredChange() {
+  try { return localStorage.getItem(storageKey) !== lastSavedRaw; }
+  catch { return false; }
+}
+
+let pendingExamAnswers = 0;
 window.addEventListener("storage", event => {
-  if (event.key !== storageKey || event.newValue === lastSavedRaw) return;
+  if (event.key !== storageKey || event.newValue === lastSavedRaw || pendingExamAnswers) return;
   if (adoptStored()) render();
 });
 
 async function save() {
   state.view = view;
+  if (isReviewSession(view) && view.sessionId) {
+    (state.reviewSessions ??= {})[view.screen] = view;
+  }
   try {
     if (!await writeState()) {
       toast("다른 탭에서 바뀐 기록을 불러왔습니다. 방금 답은 다시 골라 주세요.");
@@ -1584,14 +1631,20 @@ async function save() {
 }
 
 // 화면 이동을 브라우저 기록에 남겨 사파리의 쓸어 넘기기·뒤로/앞으로 가기가 앱 화면 사이에서 동작하게 한다.
+function historyView(next) {
+  return isReviewSession(next) && next.sessionId
+    ? { screen: next.screen, sessionId: next.sessionId, back: next.back }
+    : next;
+}
 function remember(next) {
-  if (JSON.stringify(history.state?.view) !== JSON.stringify(next)) history.pushState({ view: next }, "");
+  const entry = historyView(next);
+  if (JSON.stringify(history.state?.view) !== JSON.stringify(entry)) history.pushState({ view: entry }, "");
 }
 window.addEventListener("popstate", event => {
   const next = event.state?.view;
   if (!next) return;
   // 번개 퀴즈는 끝난 판으로 되돌아갈 수 없으므로 앞으로 가기로 오면 홈을 보여 준다.
-  go(next.screen === "speed" ? { screen: "home" } : next, true, false);
+  go(next.screen === "speed" ? { screen: "home" } : resolveReviewView(next), true, false);
 });
 
 async function go(next, persist = true, push = true) {
@@ -2062,8 +2115,9 @@ function flashCards(book, record) {
     question.choices?.forEach((choice, index) => face.append(node("span", `${index + 1}. ${choice}`)));
   }
   const actions = node("div", undefined, "row nav flash-actions");
-  function rate(known) {
-    if (!deck.ids.length) return;
+  function rate(known, fromSwipe = false) {
+    if (state.books[book.id]?.deck !== deck || deck.ids[0] !== question.id ||
+        (!fromSwipe && face.classList.contains("is-flying"))) return;
     const id = deck.ids.shift();
     updateSrs(id, known);
     if (!known) deck.ids.push(id);
@@ -2237,7 +2291,7 @@ function attachFlashSwipe(face, rate) {
       const known = dx > 0;
       flying = true;
       buzz(12);
-      if (isReducedMotion()) { rate(known); return; }
+      if (isReducedMotion()) { rate(known, true); return; }
       knowStamp.style.opacity = known ? "1" : "0";
       dunnoStamp.style.opacity = known ? "0" : "1";
       face.classList.remove("is-dragging");
@@ -2247,7 +2301,11 @@ function attachFlashSwipe(face, rate) {
       face.style.transform = `translate3d(${exitX}px, 0, 0) rotate(${exitDeg}deg)`;
       face.style.opacity = "0";
       let done = false;
-      const commit = () => { if (done) return; done = true; rate(known); };
+      const commit = () => {
+        if (done) return;
+        done = true;
+        rate(known, true);
+      };
       face.addEventListener("transitionend", ev => { if (ev.target === face) commit(); });
       setTimeout(commit, 260);
     } else {
@@ -2610,7 +2668,8 @@ function recordBackup() {
           return;
         }
         showGrid = false;
-        render();
+        // 보관한 백업의 만료 시험은 복원 직후 원본대로 보여 준다.
+        render(view.screen === "exam" || examLeft() > 0);
         window.scrollTo(0, 0);
         toast("기록을 가져왔습니다.");
       }, "primary"));
@@ -2644,8 +2703,24 @@ function needsReviewMigration(record) {
   return record.srs === undefined || record.stars === undefined;
 }
 
+function isReviewSession(view) {
+  return view.screen === "srs" || view.screen === "star-quiz";
+}
+
+function resolveReviewView(current) {
+  if (!isReviewSession(current)) return current;
+  const latest = state.reviewSessions?.[current.screen];
+  if (latest?.sessionId === current.sessionId && latest) return latest;
+  return { screen: current.back === "books" ? "books" : "home" };
+}
+
 function addReviewFields(record) {
   record.stars ??= {};
+  const current = record.view;
+  if (isReviewSession(current) && isQuizRecord(current) && isIds(current.ids)) {
+    current.sessionId ??= uid();
+    (record.reviewSessions ??= {})[current.screen] = current;
+  }
   if (record.srs === undefined) {
     record.srs = {};
     const seen = new Map();
@@ -2683,6 +2758,10 @@ function addReviewFields(record) {
 
 function isReviewBackup(value) {
   const v = value.view;
+  if ("reviewSessions" in value && (!isRecord(value.reviewSessions) ||
+      !Object.entries(value.reviewSessions).every(([screen, session]) =>
+        isQuizRecord(session) && isReviewSession(session) && session.screen === screen &&
+        typeof session.sessionId === "string" && isIds(session.ids)))) return false;
   if (v.screen === "srs" && !(isQuizRecord(v) && isIds(v.ids))) return false;
   if (v.screen === "star-quiz" && !(isQuizRecord(v) && isIds(v.ids) &&
       (v.back === undefined || typeof v.back === "string"))) return false;
@@ -2695,15 +2774,18 @@ function isReviewBackup(value) {
     isRecord(entry) && Number.isInteger(entry.box) && entry.box >= 1 && entry.box <= 6 &&
     typeof entry.due === "string" && /^\d{4}-\d{2}-\d{2}$/.test(entry.due)
   ))) return false;
+  if ("srsCorrections" in value && (!isRecord(value.srsCorrections) ||
+      !Object.values(value.srsCorrections).every(token => typeof token === "string"))) return false;
   if ("stars" in value && (!isRecord(value.stars) ||
       !Object.values(value.stars).every(flag => typeof flag === "boolean"))) return false;
   return true;
 }
 
-function updateSrs(id, correct) {
+function updateSrs(id, correct, priorBox = state.srs?.[id]?.box ?? 1) {
   state.srs ??= {};
+  delete state.srsCorrections?.[id];
   const intervals = [1, 2, 4, 7, 15, 30];
-  const box = correct ? Math.min(intervals.length, (state.srs[id]?.box || 1) + 1) : 1;
+  const box = correct ? Math.min(intervals.length, priorBox + 1) : 1;
   state.srs[id] = { box, due: dayAfter(intervals[box - 1]) };
 }
 
@@ -2721,7 +2803,7 @@ function startSrsReview() {
   const ids = shuffled(picked);
   if (!ids.length) return;
   for (const id of ids) shownAt.delete(id);
-  go({ screen: "srs", ids, index: 0, answers: {} });
+  go({ screen: "srs", ids, index: 0, answers: {}, sessionId: uid() });
 }
 
 function srsLaunchButton() {
@@ -2740,7 +2822,7 @@ function startStarQuiz(back = "home") {
   const ids = starredIds();
   if (!ids.length) return;
   for (const id of ids) shownAt.delete(id);
-  go({ screen: "star-quiz", ids, index: 0, answers: {}, back });
+  go({ screen: "star-quiz", ids, index: 0, answers: {}, back, sessionId: uid() });
 }
 
 function starLaunchButton(back = "home") {
@@ -2797,7 +2879,7 @@ function reviewDoneScreen(kind) {
     node("h2", `정답 ${correct}/${total} (${pct}%)`),
     node("p", isSrs
       ? (remaining ? `오늘 남은 복습이 ${remaining}문제 더 있어요.` : "오늘 복습 끝! 내일 또 만나요.")
-      : (remaining ? `남은 별표 문제 ${remaining}개` : "남은 별표 문제가 없습니다."), "muted")
+      : (remaining ? `별표 표시된 문제 ${remaining}개` : "별표 표시된 문제가 없습니다."), "muted")
   );
   app.append(panel);
   const actions = node("div", undefined, "row");
@@ -2923,10 +3005,6 @@ function examHomeButtons(big) {
 }
 
 function examRender() {
-  if (view.screen !== "exam" && examTimer) {
-    clearInterval(examTimer);
-    examTimer = 0;
-  }
   if (view.screen === "exam-setup") { examSetupScreen(); return true; }
   if (view.screen === "exam") { examScreen(); return true; }
   if (view.screen === "exam-result") { examResultScreen(view.id); return true; }
@@ -3104,6 +3182,10 @@ function examSetupScreen() {
   app.append(list);
 }
 
+function examRecordId(session) {
+  return `exam-${session.id ?? `${session.startedAt}-${session.ids[0]}`}`;
+}
+
 function startExam() {
   const pool = examPool();
   if (!pool.length) return;
@@ -3111,6 +3193,7 @@ function startExam() {
   const picked = shuffled(pool).slice(0, Math.min(examConfig.count, pool.length));
   const startedAt = Date.now();
   state.exam = {
+    id: uid(),
     ids: picked.map(q => q.id),
     index: 0,
     answers: {},
@@ -3124,7 +3207,7 @@ function startExam() {
 }
 
 function examTick() {
-  if (!state.exam || view.screen !== "exam" || state.exam.endAt == null) {
+  if (state.exam?.endAt == null) {
     clearInterval(examTimer);
     examTimer = 0;
     return;
@@ -3136,7 +3219,20 @@ function examTick() {
     timer.textContent = formatClock(sec);
     timer.classList.toggle("low", sec <= 300);
   }
-  if (left <= 0) submitExam(true);
+  if (left <= 0 && !pendingExamAnswers) submitExam(true);
+}
+
+function scheduleExam() {
+  if (state.exam?.endAt == null) {
+    clearInterval(examTimer);
+    examTimer = 0;
+    return;
+  }
+  if (examLeft() <= 0 && !pendingExamAnswers) {
+    submitExam(true);
+  } else if (!examTimer) {
+    examTimer = setInterval(examTick, 500);
+  }
 }
 
 function updateExamInPlace(items, session, currentIndex) {
@@ -3153,9 +3249,39 @@ function updateExamInPlace(items, session, currentIndex) {
   }
 }
 
+async function saveExamAnswer(session, id, value) {
+  const apply = (exam) => {
+    if (value === undefined) delete exam.answers[id];
+    else exam.answers[id] = value;
+  };
+  const previous = session.answers[id];
+  apply(session);
+  pendingExamAnswers += 1;
+  let saved = false;
+  try {
+    saved = await writeState(null, changed => {
+      const latest = state.exam;
+      if (!latest || latest.startedAt !== session.startedAt ||
+          !latest.ids.includes(id)) return false;
+      if (changed && latest.answers[id] !== previous && latest.answers[id] !== value) return false;
+      apply(latest);
+      state.view = view;
+      return true;
+    });
+  } catch {
+    toast("기록을 저장하지 못했습니다.");
+  } finally {
+    pendingExamAnswers -= 1;
+  }
+  if (!saved) {
+    if (value !== undefined) toast("답을 저장하지 못했습니다. 다시 골라 주세요.");
+    else toast("답 삭제를 저장하지 못했습니다.");
+  }
+  if (!pendingExamAnswers && hasStoredChange() && adoptStored()) render();
+  return saved;
+}
+
 function examScreen() {
-  clearInterval(examTimer);
-  examTimer = 0;
   const session = state.exam;
   if (!session) { examSetupScreen(); return; }
   const items = session.ids.map(id => questions.get(id)).filter(Boolean);
@@ -3164,11 +3290,6 @@ function examScreen() {
     examSetupScreen();
     return;
   }
-  if (session.endAt != null) {
-    if (examLeft() <= 0) { submitExam(true); return; }
-    examTimer = setInterval(examTick, 500);
-  }
-
   const index = Math.min(session.index, items.length - 1);
   const question = items[index];
   const answeredCount = examAnsweredCount(items, session);
@@ -3194,7 +3315,8 @@ function examScreen() {
   app.append(badges, node("h2", question.question, "question-text"));
 
   async function examMove(target) {
-    session.index = target;
+    if (state.exam?.startedAt !== session.startedAt) return;
+    state.exam.index = target;
     await save();
     render();
     window.scrollTo(0, 0);
@@ -3207,8 +3329,9 @@ function examScreen() {
       const value = idx + 1;
       const selected = picked === value;
       const option = button("", async () => {
-        session.answers[question.id] = value;
-        await save();
+        const current = state.exam;
+        if (current?.startedAt !== session.startedAt) return;
+        await saveExamAnswer(current, question.id, value);
         render();
       }, selected ? "exam-selected" : "");
       option.setAttribute("aria-pressed", String(selected));
@@ -3225,10 +3348,11 @@ function examScreen() {
     input.setAttribute("aria-label", "정답 입력");
     if (typeof session.answers[question.id] === "string") input.value = session.answers[question.id];
     input.addEventListener("input", () => {
-      if (normalized(input.value)) session.answers[question.id] = input.value;
-      else delete session.answers[question.id];
-      updateExamInPlace(items, session, index);
-      save();
+      const current = state.exam;
+      if (current?.startedAt !== session.startedAt) return;
+      const value = normalized(input.value) ? input.value : undefined;
+      saveExamAnswer(current, question.id, value);
+      updateExamInPlace(items, current, index);
     });
     form.addEventListener("submit", event => {
       event.preventDefault();
@@ -3331,7 +3455,7 @@ async function submitExam(timedOut) {
     }
     const total = items.length;
     const record = {
-      id: `exam-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      id: examRecordId(session),
       at: Date.now(),
       scopeLabel: session.scopeLabel,
       limitMin: session.limitMin,
@@ -3346,13 +3470,19 @@ async function submitExam(timedOut) {
     state.exams = [record, ...(state.exams ?? [])].slice(0, 10);
     state.exam = null;
     examResultFilter = "all";
-    await go({ screen: "exam-result", id: record.id });
+    if (!timedOut || view.screen === "exam") {
+      await go({ screen: "exam-result", id: record.id });
+    } else {
+      await save();
+      if (["home", "exam-setup", "stats", "wrong", "books"].includes(view.screen)) render();
+    }
     if (timedOut) toast("⏰ 제한 시간이 종료되어 자동 제출되었습니다.");
     if (record.grade === "S" || record.grade === "A") { confetti(180); sfx.level(); }
     else sfx.badge();
     badges.forEach(([, icon, name], i) => setTimeout(() => { toast(`${icon} 업적 달성: ${name}`); sfx.badge(); }, 450 + i * 450));
   } finally {
     examSubmitting = false;
+    if (state.exam) scheduleExam();
   }
 }
 
@@ -3598,13 +3728,18 @@ async function mark(question, record, value) {
   const correct = question.type === "mc"
     ? question.answer === value
     : question.accept.some(answer => normalized(answer) === normalized(value));
-  record.answers[question.id] = { value, correct };
+  const answered = record.answers[question.id] = { value, correct };
+  if (!correct && question.type === "short") answered.priorSrsBox = state.srs[question.id]?.box ?? 1;
   if (correct) delete state.wrong[question.id];
   else state.wrong[question.id] = true;
   if (view.screen === "book") bookRecord(bookById.get(view.book)).answers[question.id] = record.answers[question.id];
   const fx = reward(question, correct);
   updateMastery(question, correct, fx.badges);
   updateSrs(question.id, correct);
+  if (answered.priorSrsBox !== undefined) {
+    answered.srsCorrection = uid();
+    (state.srsCorrections ??= {})[question.id] = answered.srsCorrection;
+  }
   record.lastPraise = correct ? PRAISE[Math.floor(Math.random() * PRAISE.length)] : "";
   record.lastGain = fx;
   record.lastId = question.id;
@@ -3633,11 +3768,15 @@ function updateRoundScore(record, badges) {
 async function override(question, answered) {
   if (answered.correct) return;
   answered.correct = true;
-  delete state.wrong[question.id];
+  const currentAttempt = !answered.srsCorrection || state.srsCorrections?.[question.id] === answered.srsCorrection;
+  if (currentAttempt) delete state.wrong[question.id];
   if (view.screen === "book") bookRecord(bookById.get(view.book)).answers[question.id] = answered;
   const fx = reward(question, true, { manual: true });
-  updateMastery(question, true, fx.badges);
-  updateSrs(question.id, true);
+  if (currentAttempt) {
+    updateMastery(question, true, fx.badges);
+    const box = answered.priorSrsBox;
+    updateSrs(question.id, true, isIndex(box) && box >= 1 && box <= 6 ? box : undefined);
+  }
   if (view.screen === "quiz") updateRoundScore(roundRecord(roundById.get(view.round)), fx.badges);
   await save();
   render();
@@ -3993,7 +4132,12 @@ document.addEventListener("keydown", event => {
   }
 });
 
-function render() {
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && !examSubmitting) scheduleExam();
+});
+
+function render(checkDeadline = true) {
+  if (checkDeadline && !examSubmitting) scheduleExam();
   app.replaceChildren();
   if (view.screen !== "speed" || !speed) app.append(hud());
   const round = roundById.get(view.round);
@@ -4038,7 +4182,7 @@ if (["http:", "https:"].includes(location.protocol)) {
   }
 }
 if (migrated) save();
-history.replaceState({ view }, "");
+history.replaceState({ view: historyView(view) }, "");
 render();
 </script>
 </body>
