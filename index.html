@@ -1190,6 +1190,57 @@ body { touch-action: pan-y pinch-zoom; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ── 오답 노트 ── */
+.note-summary {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-sm);
+  margin-block: var(--space-base) var(--space-sm);
+}
+.note-stat {
+  display: grid; justify-items: center; gap: 2px;
+  padding: var(--space-md) var(--space-xs);
+  border: 1px solid var(--hairline); border-radius: var(--radius-md);
+  background: var(--surface-card);
+}
+.note-stat strong { font-size: var(--text-display-xl); line-height: 1.1; color: var(--ink); font-variant-numeric: tabular-nums; }
+.note-stat span { font-size: var(--text-caption-sm); color: var(--muted); }
+.note-stat-now strong { color: var(--wrong); }
+.note-stat-done strong { color: var(--right); }
+.note-worst { margin: 0 0 var(--space-xs); font-size: var(--text-body-sm); }
+.note-tools { margin-block: var(--space-sm); }
+.note-tools .primary { flex: 1 1 14rem; }
+.note-tools button[aria-pressed="true"] { background: var(--ink); color: var(--canvas); border-color: var(--ink); }
+.note-scope { margin-block: var(--space-xs); }
+.note-book > summary { gap: var(--space-sm); }
+.note-book-name { display: flex; align-items: baseline; gap: var(--space-sm); min-width: 0; }
+.note-book-name small { font-size: var(--text-body-sm); font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; }
+.note-book-bar { margin-block: var(--space-xs) var(--space-sm); }
+ul.note-list { gap: var(--space-base); margin-block: var(--space-sm) 0; }
+.note-card {
+  display: grid; gap: var(--space-sm);
+  padding: var(--space-base);
+  border: 1px solid var(--hairline); border-radius: var(--radius-md);
+  background: var(--surface-card);
+}
+.note-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs) var(--space-sm); }
+.note-head .note-ref { font-weight: 600; font-size: var(--text-body-sm); color: var(--ink); }
+.note-head .note-date { font-size: var(--text-caption-sm); color: var(--muted); font-variant-numeric: tabular-nums; }
+.note-head .note-date.right-text { color: var(--right); font-weight: 600; }
+.note-head .note-count { color: var(--wrong); background: var(--wrong-bg); border-color: var(--wrong); }
+.note-head > button:last-child { margin-left: auto; }
+.note-q { margin: 0; font-size: var(--text-title-md); font-weight: 600; color: var(--ink); white-space: pre-line; overflow-wrap: anywhere; }
+.note-answer { display: grid; gap: var(--space-xs); }
+.note-answer[hidden] { display: none; }
+.note-answer p { margin: 0; padding: var(--space-xs) var(--space-md); border-radius: var(--radius-sm); overflow-wrap: anywhere; }
+.note-right { background: var(--right-bg); color: var(--right); font-weight: 600; }
+.note-pick { color: var(--wrong); background: var(--wrong-bg); text-decoration: line-through; text-decoration-thickness: 1px; }
+.note-reveal { justify-self: start; }
+.note-more > summary { min-height: 44px; font-size: var(--text-body-sm); font-weight: 600; color: var(--muted); }
+.note-more > p { margin: var(--space-xs) 0; }
+.note-actions button { min-height: 44px; font-size: var(--text-body-sm); }
+.note-clear { margin-top: var(--space-lg); color: var(--muted); }
+.note-empty h2 { margin-top: 0; }
+.retry-summary { font-weight: 600; color: var(--ink); }
 </style>
 </head>
 <body>
@@ -1206,7 +1257,7 @@ const roundQuestions = rounds.flatMap(round => round.questions);
 const questions = new Map([...roundQuestions, ...bookOnly].map(question => [question.id, question]));
 const bookById = new Map(books.map(book => [book.id, book]));
 const reviewTitle = "오답 다시 풀기";
-const emptyState = () => ({ rounds: {}, wrong: {}, view: { screen: "home" }, books: {}, mastery: {}, srs: {}, stars: {}, exams: [], exam: null });
+const emptyState = () => ({ rounds: {}, wrong: {}, wrongLog: {}, view: { screen: "home" }, books: {}, mastery: {}, srs: {}, stars: {}, exams: [], exam: null });
 const isRecord = value => value !== null && typeof value === "object" && !Array.isArray(value);
 const isIndex = value => Number.isInteger(value) && value >= 0;
 const isAnswers = value => isRecord(value) && Object.values(value).every(answer =>
@@ -1232,6 +1283,8 @@ function isBackup(value) {
     (!record.retry || (isQuizRecord(record.retry) && isIds(record.retry.ids))) &&
     (!record.deck || (isRecord(record.deck) && isIds(record.deck.ids) && typeof record.deck.flipped === "boolean"))
   ))) return false;
+  if ("wrongLog" in value && (!isRecord(value.wrongLog) || !Object.values(value.wrongLog).every(entry =>
+    isRecord(entry) && Number.isInteger(entry.n) && entry.n >= 1))) return false;
   if (!isReviewBackup(value)) return false;
   if (!isExamBackup(value)) return false;
   return true;
@@ -1255,6 +1308,11 @@ function addBookFields(record) {
         if (typeof answer?.correct === "boolean") record.mastery[id] = answer.correct;
       }
     }
+  }
+  if (record.wrongLog === undefined) {
+    // 이력이 없던 기록의 오답은 '1번 틀림, 날짜 모름'으로 옮긴다.
+    record.wrongLog = {};
+    for (const [id, wrong] of Object.entries(record.wrong)) if (wrong) record.wrongLog[id] = { n: 1, at: 0 };
   }
   addReviewFields(record);
   addExamFields(record);
@@ -1292,6 +1350,7 @@ try {
   if (stored?.rounds && stored?.wrong && stored?.view) {
     migrated = stored.books === undefined || stored.mastery === undefined || needsReviewMigration(stored) ||
       stored.exams === undefined || stored.exam === undefined || needsGameTotals(stored) ||
+      stored.wrongLog === undefined ||
       (isReviewSession(stored.view) && !stored.view.sessionId);
     state = addBookFields(stored);
   }
@@ -1739,7 +1798,7 @@ function home() {
 
   const actions = node("div", undefined, "row");
   actions.append(
-    button("오답 노트", () => go({ screen: "wrong" }), "primary"),
+    button(`📒 오답 노트${wrongCount() ? ` ${wrongCount()}` : ""}`, () => go({ screen: "wrong" }), "primary"),
     starLaunchButton("home"),
     button("설정", () => go({ screen: "settings" }))
   );
@@ -1776,9 +1835,10 @@ function gradeOf(score, total) {
   return pct >= 95 ? "S" : pct >= 85 ? "A" : pct >= 70 ? "B" : pct >= 50 ? "C" : "D";
 }
 
-function startReview(items) {
+function startReview(items, back = view.screen === "review-done" ? view.back : { ...view }) {
   if (!items.length) return;
-  go({ screen: "review", ids: items.map(question => question.id), index: 0, answers: {} });
+  for (const question of items) shownAt.delete(question.id);
+  go({ screen: "review", ids: items.map(question => question.id), index: 0, answers: {}, back });
 }
 
 function wrongItems(items, answers) {
@@ -1795,15 +1855,260 @@ function listQuestions(items, action) {
   app.append(list);
 }
 
+/* ───── 오답 노트 ───── */
+function wrongCount() {
+  return Object.keys(state.wrong).filter(id => state.wrong[id] && questions.has(id)).length;
+}
+
+// state.wrong은 '지금 틀린 상태'만, state.wrongLog는 몇 번 틀렸는지·마지막에 고른 답·다시 맞힌 때를 남긴다.
+function noteWrong(id, value) {
+  const log = state.wrongLog ??= {};
+  log[id] = { n: (log[id]?.n ?? 0) + 1, at: Date.now(), pick: value };
+  state.wrong[id] = true;
+}
+
+function noteRight(id) {
+  const entry = state.wrongLog?.[id];
+  if (entry && state.wrong[id]) entry.fixedAt = Date.now();
+  delete state.wrong[id];
+}
+
+// '맞은 걸로 처리'는 방금 기록한 오답 한 번을 없던 일로 한다.
+function undoWrong(id) {
+  const log = state.wrongLog ??= {};
+  const entry = log[id];
+  if (entry && entry.n > 1) {
+    entry.n -= 1;
+    entry.fixedAt = Date.now();
+  } else {
+    delete log[id];
+  }
+  delete state.wrong[id];
+}
+
+function wrongEntry(id) {
+  return state.wrongLog?.[id] ?? { n: 1, at: 0 };
+}
+
+function choiceText(question, value) {
+  if (question.type !== "mc") return String(value);
+  return `${value}. ${question.choices[value - 1] ?? ""}`;
+}
+
+function shortDate(ms) {
+  if (!ms) return "";
+  const date = new Date(ms);
+  return `${date.getMonth() + 1}/${date.getDate()}`;
+}
+
+// 권 순서(창세기→요한계시록), 같은 권 안에서는 많이 틀린 순·번호 순.
+function groupByBook(items) {
+  const order = new Map(books.map((book, index) => [book.id, index]));
+  const groups = new Map();
+  for (const question of items) {
+    const key = bookIdOf(question);
+    if (!groups.has(key)) groups.set(key, { key, label: bookById.get(key)?.book ?? question.book, items: [] });
+    groups.get(key).items.push(question);
+  }
+  const list = [...groups.values()].sort((a, b) => (order.get(a.key) ?? 999) - (order.get(b.key) ?? 999));
+  for (const group of list) {
+    group.items.sort((a, b) => wrongEntry(b.id).n - wrongEntry(a.id).n || a.num - b.num);
+  }
+  return list;
+}
+
+function noteCard(question, { hide = false, done = false } = {}) {
+  const entry = wrongEntry(question.id);
+  const card = node("li", undefined, "note-card");
+  card.dataset.id = question.id;
+  const head = node("div", undefined, "note-head");
+  head.append(node("span", `${question.book} ${question.num}번`, "note-ref"));
+  if (question.type === "short") head.append(node("span", "주관식", "badge"));
+  if (entry.n >= 2) head.append(node("span", `✕${entry.n}`, "badge note-count"));
+  if (done && entry.fixedAt) head.append(node("span", `✓ ${shortDate(entry.fixedAt)} 다시 맞힘`, "note-date right-text"));
+  else if (entry.at) head.append(node("span", `${shortDate(entry.at)} 틀림`, "note-date"));
+  head.append(starButton(question.id));
+  card.append(head, node("p", question.question, "note-q"));
+
+  const answer = node("div", undefined, "note-answer");
+  answer.append(node("p", `정답 ${choiceText(question, question.answer)}`, "note-right"));
+  if (entry.pick !== undefined && entry.pick !== question.answer) {
+    answer.append(node("p", `내 답 ${choiceText(question, entry.pick)}`, "note-pick"));
+  }
+  if (hide) {
+    answer.hidden = true;
+    const reveal = button("정답 보기", () => {
+      answer.hidden = false;
+      reveal.remove();
+    }, "note-reveal");
+    card.append(reveal);
+  }
+  card.append(answer);
+
+  const more = node("details", undefined, "note-more");
+  more.append(node("summary", "해설 · 근거 구절"));
+  more.addEventListener("toggle", () => {
+    if (!more.open || more.dataset.filled) return;
+    more.dataset.filled = "1";
+    more.append(node("p", question.explanation));
+    references(question, more, `note-${question.id}`);
+  });
+  card.append(more);
+  const actions = node("div", undefined, "row note-actions");
+  actions.append(button("이 문제만 풀기", () => startReview([question])));
+  card.append(actions);
+  return card;
+}
+
+const NOTE_FILTERS = {
+  now: { label: "남은 오답", retry: "남은 오답 다시 풀기" },
+  often: { label: "2번 이상 틀림", retry: "자주 틀린 문제 다시 풀기" },
+  done: { label: "다시 맞힌 문제", retry: "다시 맞힌 문제 복습" }
+};
+
 function wrongNote() {
-  title("오답 노트");
-  const items = [...questions.values()].filter(question => state.wrong[question.id]);
-  if (!items.length) {
-    app.append(node("p", "저장된 오답이 없습니다."));
+  title("📒 오답 노트");
+  const ids = new Set([...Object.keys(state.wrongLog ?? {}), ...Object.keys(state.wrong).filter(id => state.wrong[id])]);
+  const all = [...ids].filter(id => questions.has(id)).map(id => questions.get(id));
+  const now = all.filter(question => state.wrong[question.id]);
+  const lists = {
+    now,
+    often: now.filter(question => wrongEntry(question.id).n >= 2),
+    done: all.filter(question => !state.wrong[question.id])
+  };
+  if (!all.length) {
+    const empty = node("section", undefined, "panel note-empty");
+    empty.append(node("h2", "아직 틀린 문제가 없어요"),
+                 node("p", "문제를 풀다 틀리면 여기에 권별로 모입니다. 내가 고른 답과 정답, 해설을 함께 볼 수 있어요.", "muted"));
+    app.append(empty);
     return;
   }
-  app.append(button("오답 다시 풀기", () => startReview(items), "primary"));
-  listQuestions(items, question => startReview([question]));
+
+  const filter = NOTE_FILTERS[view.filter] ? view.filter : "now";
+  const scopeBook = bookById.get(view.book) ? view.book : null;
+  const picked = lists[filter].filter(question => !scopeBook || bookIdOf(question) === scopeBook);
+  const groups = groupByBook(picked);
+
+  const summary = node("section", undefined, "note-summary");
+  for (const [key, label] of [["now", "남은 오답"], ["often", "2번 이상"], ["done", "다시 맞힘"]]) {
+    const tile = node("div", undefined, `note-stat note-stat-${key}`);
+    tile.append(node("strong", String(lists[key].length)), node("span", label));
+    summary.append(tile);
+  }
+  app.append(summary);
+  const worst = groupByBook(now).sort((a, b) => b.items.length - a.items.length).slice(0, 3);
+  if (worst.length) app.append(node("p", `많이 틀린 권: ${worst.map(group => `${group.label} ${group.items.length}`).join(" · ")}`, "muted note-worst"));
+
+  const pills = node("div", undefined, "exam-opts note-filters");
+  for (const [id, { label }] of Object.entries(NOTE_FILTERS)) {
+    const pill = button(`${label} ${lists[id].length}`, async () => {
+      view.filter = id;
+      await save();
+      render();
+    });
+    pill.setAttribute("aria-pressed", String(filter === id));
+    pills.append(pill);
+  }
+  app.append(pills);
+
+  if (scopeBook) {
+    const scope = node("div", undefined, "row note-scope");
+    scope.append(node("span", `${bookById.get(scopeBook).book}만 보는 중`, "badge"),
+                 button("전체 권 보기", async () => { delete view.book; await save(); render(); }));
+    app.append(scope);
+  }
+
+  const hide = Boolean(state.noteHide);
+  const tools = node("div", undefined, "row note-tools");
+  const retryAll = button(`🔁 ${NOTE_FILTERS[filter].retry} (${picked.length})`,
+                          () => startReview(groups.flatMap(group => group.items)), "primary");
+  retryAll.disabled = !picked.length;
+  const hideToggle = button(hide ? "🙈 정답 가리는 중" : "👀 정답 가리기", async () => {
+    state.noteHide = !hide;
+    await save();
+    render();
+  });
+  hideToggle.setAttribute("aria-pressed", String(hide));
+  tools.append(retryAll, hideToggle);
+  app.append(tools);
+
+  if (!picked.length) {
+    app.append(node("p", filter === "now" ? "남은 오답이 없어요. 모두 다시 맞혔습니다! 🎉" :
+                          filter === "often" ? "두 번 이상 틀린 문제가 없어요." : "아직 다시 맞힌 문제가 없어요.", "muted"));
+    return;
+  }
+
+  const single = groups.length <= 2 || scopeBook;
+  for (const group of groups) {
+    const section = node("details", undefined, "panel note-book");
+    section.open = Boolean(single || noteOpenBooks.has(group.key));
+    section.dataset.book = group.key;
+    section.addEventListener("toggle", () => {
+      // 저절로 펼친 경우(권이 1~2개)는 기억하지 않는다.
+      if (!section.isConnected || single) return;
+      if (section.open) noteOpenBooks.add(group.key);
+      else noteOpenBooks.delete(group.key);
+    });
+    const head = node("summary");
+    const name = node("span", undefined, "note-book-name");
+    const often = group.items.filter(question => wrongEntry(question.id).n >= 2).length;
+    name.append(node("strong", group.label), node("small", `${group.items.length}문제${often && filter !== "often" ? ` · 자주 틀림 ${often}` : ""}`));
+    head.append(name);
+    section.append(head);
+    const bar = node("div", undefined, "row note-book-bar");
+    bar.append(button(`이 권만 다시 풀기 (${group.items.length})`, () => startReview(group.items), "primary"));
+    section.append(bar);
+    const list = node("ul", undefined, "note-list");
+    for (const question of group.items) list.append(noteCard(question, { hide, done: filter === "done" }));
+    section.append(list);
+    app.append(section);
+  }
+  if (filter === "done") {
+    app.append(button("다시 맞힌 문제 기록 비우기", async () => {
+      if (!confirm("다시 맞힌 문제의 오답 기록을 지울까요? 남은 오답은 그대로 둡니다.")) return;
+      for (const question of lists.done) delete state.wrongLog[question.id];
+      await save();
+      render();
+    }, "note-clear"));
+  }
+}
+const noteOpenBooks = new Set();
+
+// 틀린 문제를 한 번 더 푼 뒤 보여 주는 결과.
+function reviewResult() {
+  const items = view.ids.map(id => questions.get(id)).filter(Boolean);
+  const answers = view.answers ?? {};
+  const fixed = items.filter(question => answers[question.id]?.correct);
+  const still = items.filter(question => !answers[question.id]?.correct);
+  title("🔁 다시 풀기 결과", "");
+  const panel = node("section", undefined, "panel review-done");
+  panel.append(node("h2", `${items.length}문제 중 ${fixed.length}문제 다시 맞힘`),
+               node("p", still.length ? `아직 틀린 ${still.length}문제는 오답 노트에 남겨 두었어요. 정답을 한 번 더 눈에 담고 가세요.`
+                                       : "모두 맞혔어요! 오답 노트에서 '다시 맞힌 문제'로 옮겼습니다.", "muted"));
+  app.append(panel);
+  const back = view.back;
+  const actions = node("div", undefined, "row");
+  if (back?.screen === "results" && roundById.has(back.round)) {
+    actions.append(button("회차 결과로", () => go({ screen: "results", round: back.round })));
+  } else if (back?.screen === "exam-result") {
+    actions.append(button("모의고사 결과로", () => go(back)));
+  } else if (back?.screen === "book" && bookById.has(back.book)) {
+    actions.append(button(`${bookById.get(back.book).book}(으)로`, () => go({ screen: "book", book: back.book })));
+  }
+  actions.append(button("📒 오답 노트", () => go(back?.screen === "wrong" ? back : { screen: "wrong" }), "primary"),
+                 button("홈으로", () => go({ screen: "home" })));
+  app.append(actions);
+  if (still.length) {
+    app.append(node("h2", "아직 헷갈리는 문제"));
+    const list = node("ul", undefined, "note-list");
+    for (const question of still) list.append(noteCard(question));
+    app.append(list);
+  }
+  if (!view.celebrated) {
+    view.celebrated = true;
+    save();
+    if (!still.length) setTimeout(() => { confetti(160); sfx.level(); }, 200);
+  }
 }
 
 function results(round) {
@@ -1832,7 +2137,7 @@ function results(round) {
   const wrong = wrongItems(round.questions, record.answers);
   if (wrong.length) {
     app.append(node("h2", "틀린 문제"),
-               button("틀린 문제만 다시 풀기", () => startReview(wrong), "primary"));
+               button(`🔁 틀린 ${wrong.length}문제 다시 풀기`, () => startReview(wrong, { screen: "results", round: round.id }), "primary"));
     listQuestions(wrong, question => {
       record.index = round.questions.indexOf(question);
       go({ screen: "quiz", round: round.id });
@@ -1974,7 +2279,7 @@ function bookScreen(book) {
         shuffle.setAttribute("aria-pressed", String(Boolean(active.shuffled)));
         if (record.retry) app.append(node("p", "틀린 문제 다시 풀기", "muted"));
         app.append(shuffle);
-      });
+      }, record.retry ? undefined : missed => startBookRetry(book, record, missed));
       return;
     }
   }
@@ -1985,6 +2290,16 @@ function bookScreen(book) {
   else app.append(node("p", "이 권의 문제가 아직 없습니다."));
 }
 
+function startBookRetry(book, record, wrong) {
+  const shuffleRetry = record.retry?.shuffled ?? Boolean(record.shuffled);
+  const selected = new Set(wrong.map(question => question.id));
+  const ids = bookQuestionOrder(book).filter(id => selected.has(id));
+  for (const id of ids) shownAt.delete(id);
+  record.retry = { ids: shuffleRetry ? shuffled(ids) : ids, index: 0, answers: {}, shuffled: shuffleRetry };
+  record.done = false;
+  go(view);
+}
+
 function bookResults(book, record) {
   const items = book.questionIds.map(id => questions.get(id));
   // 틀린 문제를 다시 푼 결과가 있으면 그 답을 최신으로 친다.
@@ -1993,15 +2308,13 @@ function bookResults(book, record) {
   const wrong = wrongItems(items, answers);
   const shuffleRetry = record.retry?.shuffled ?? Boolean(record.shuffled);
   app.append(node("h2", `결과 · 정답 ${count}/${items.length}`));
+  const retryItems = (record.retry?.ids ?? []).map(id => questions.get(id)).filter(Boolean);
+  const retryScore = counts(retryItems, record.retry?.answers ?? {});
+  if (retryItems.length && retryScore.total === retryItems.length) {
+    app.append(node("p", `🔁 다시 풀기: ${retryItems.length}문제 중 ${retryScore.correct}문제 맞힘`, "panel retry-summary"));
+  }
   if (wrong.length) {
-    app.append(button("틀린 문제만 다시 풀기", () => {
-      const selected = new Set(wrong.map(question => question.id));
-      const ids = bookQuestionOrder(book).filter(id => selected.has(id));
-      for (const id of ids) shownAt.delete(id);
-      record.retry = { ids: shuffleRetry ? shuffled(ids) : ids, index: 0, answers: {}, shuffled: shuffleRetry };
-      record.done = false;
-      go(view);
-    }, "primary"));
+    app.append(button(`🔁 틀린 ${wrong.length}문제 다시 풀기`, () => startBookRetry(book, record, wrong), "primary"));
   } else if (conquered(book)) {
     app.append(node("p", `👑 ${book.book} 정복!`, "right panel"));
   } else {
@@ -2014,6 +2327,8 @@ function bookResults(book, record) {
     }, "primary"));
   }
   const more = node("div", undefined, "row book-after");
+  const noted = book.questionIds.filter(id => state.wrong[id]).length;
+  if (noted) more.append(button(`📒 이 권 오답 노트 ${noted}`, () => go({ screen: "wrong", book: book.id })));
   more.append(button("처음부터 다시 풀기", () => {
     for (const id of book.questionIds) shownAt.delete(id);
     Object.assign(record, { answers: {}, index: 0, done: false, retry: undefined });
@@ -3425,9 +3740,9 @@ async function submitExam(timedOut) {
       graded[q.id] = { value: raw, correct };
       if (correct) {
         score += 1;
-        delete state.wrong[q.id];
+        noteRight(q.id);
       } else {
-        state.wrong[q.id] = true;
+        noteWrong(q.id, raw);
       }
       updateMastery(q, correct, badges);
       updateSrs(q.id, correct); // 모의고사 결과도 오늘의 복습 일정에 반영
@@ -3511,7 +3826,7 @@ function examResultScreen(examId) {
   }
   const actions = node("div", undefined, "row");
   actions.append(button("새 모의고사", () => go({ screen: "exam-setup" }), "primary"));
-  if (wrongOrBlank.length) actions.append(button("틀린 문제 다시 풀기", () => startReview(wrongOrBlank)));
+  if (wrongOrBlank.length) actions.append(button("틀린 문제 다시 풀기", () => startReview(wrongOrBlank, { ...view })));
   actions.append(button("📊 통계", () => go({ screen: "stats" })));
   app.append(actions);
 
@@ -3730,8 +4045,8 @@ async function mark(question, record, value) {
     : question.accept.some(answer => normalized(answer) === normalized(value));
   const answered = record.answers[question.id] = { value, correct };
   if (!correct && question.type === "short") answered.priorSrsBox = state.srs[question.id]?.box ?? 1;
-  if (correct) delete state.wrong[question.id];
-  else state.wrong[question.id] = true;
+  if (correct) noteRight(question.id);
+  else noteWrong(question.id, value);
   if (view.screen === "book") bookRecord(bookById.get(view.book)).answers[question.id] = record.answers[question.id];
   const fx = reward(question, correct);
   updateMastery(question, correct, fx.badges);
@@ -3748,7 +4063,12 @@ async function mark(question, record, value) {
   render();
   app.querySelector("#feedback")?.focus({ preventScroll: true });
   celebrate(fx);
-  if (fx.roundDone) setTimeout(() => toast("🏁 마지막 문제까지 다 풀었어요!", "아래 '결과 보기'로 등급을 확인하세요"), 600);
+  if (fx.roundDone) {
+    const round = roundById.get(view.round);
+    const missed = round ? wrongItems(round.questions, record.answers).length : 0;
+    setTimeout(() => toast("🏁 마지막 문제까지 다 풀었어요!",
+                           missed ? `틀린 ${missed}문제를 아래에서 한 번 더 풀어 보세요` : "아래 '결과 보기'로 등급을 확인하세요"), 600);
+  }
 }
 
 function updateRoundScore(record, badges) {
@@ -3769,7 +4089,7 @@ async function override(question, answered) {
   if (answered.correct) return;
   answered.correct = true;
   const currentAttempt = !answered.srsCorrection || state.srsCorrections?.[question.id] === answered.srsCorrection;
-  if (currentAttempt) delete state.wrong[question.id];
+  if (currentAttempt) undoWrong(question.id);
   if (view.screen === "book") bookRecord(bookById.get(view.book)).answers[question.id] = answered;
   const fx = reward(question, true, { manual: true });
   if (currentAttempt) {
@@ -3876,7 +4196,7 @@ function questionForm(question, record) {
   if (answered) feedbackFor(question, record, question.book);
 }
 
-function quiz(items, record, label, finish, heading = title) {
+function quiz(items, record, label, finish, heading = title, retryWrong) {
   const index = Math.min(record.index, items.length - 1);
   const question = items[index];
   const count = counts(items, record.answers);
@@ -3904,7 +4224,12 @@ function quiz(items, record, label, finish, heading = title) {
   const next = button("다음", () => move(index + 1), `primary${record.answers[question.id] ? " pulse" : ""}`);
   next.disabled = index + 1 === items.length;
   nav.append(previous, next);
-  if (count.total === items.length) nav.append(button("결과 보기", finish, "primary"));
+  if (count.total === items.length) {
+    // 끝까지 풀면 틀린 문제를 바로 한 번 더 풀 수 있게 한다.
+    const missed = retryWrong ? wrongItems(items, record.answers) : [];
+    if (missed.length) nav.append(button(`🔁 틀린 ${missed.length}문제 다시 풀기`, () => retryWrong(missed), "primary retry-wrong"));
+    nav.append(button("결과 보기", finish, missed.length ? "" : "primary"));
+  }
   const hint = node("p", undefined, "kbd-hint");
   hint.innerHTML = "<kbd>1</kbd>~<kbd>4</kbd> 보기 선택 · <kbd>Enter</kbd> 다음 문제 · <kbd>←</kbd><kbd>→</kbd> 이전/다음";
   nav.append(hint);
@@ -3993,7 +4318,7 @@ async function speedAnswer(question, value) {
   const correct = value === question.answer;
   const g = game();
   if (correct) {
-    delete state.wrong[question.id];
+    noteRight(question.id);
     speed.combo += 1;
     speed.best = Math.max(speed.best, speed.combo);
     speed.score += 1;
@@ -4009,7 +4334,7 @@ async function speedAnswer(question, value) {
     speed.combo = 0;
     speed.endAt -= 2000;
     speed.missed.push(question.id);
-    state.wrong[question.id] = true;
+    noteWrong(question.id, value);
     sfx.wrong();
     buzz([40, 40, 40]);
     flash(false);
@@ -4144,7 +4469,8 @@ function render(checkDeadline = true) {
   if (view.screen === "speed") {
     speedScreen();
   } else if (round && view.screen === "quiz") {
-    quiz(round.questions, roundRecord(round), round.label, () => go({ screen: "results", round: round.id }));
+    quiz(round.questions, roundRecord(round), round.label, () => go({ screen: "results", round: round.id }), title,
+         missed => startReview(missed, { screen: "results", round: round.id }));
   } else if (round && view.screen === "results") {
     results(round);
   } else if (view.screen === "wrong") {
@@ -4156,7 +4482,10 @@ function render(checkDeadline = true) {
   } else if (view.screen === "book" && bookById.has(view.book)) {
     bookScreen(bookById.get(view.book));
   } else if (view.screen === "review" && view.ids?.length && view.ids.every(id => questions.has(id))) {
-    quiz(view.ids.map(id => questions.get(id)), view, reviewTitle, () => go({ screen: "wrong" }));
+    quiz(view.ids.map(id => questions.get(id)), view, reviewTitle,
+         () => go({ screen: "review-done", ids: view.ids, answers: view.answers, back: view.back }));
+  } else if (view.screen === "review-done" && isIds(view.ids) && isRecord(view.answers ?? {})) {
+    reviewResult();
   } else if (renderReviewScreen()) {
     // review 화면은 renderReviewScreen에서 처리한다.
   } else if (examRender()) {

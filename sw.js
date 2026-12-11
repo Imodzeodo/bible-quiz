@@ -1,6 +1,6 @@
 const scope = self.registration.scope;
 const cachePrefix = "bible-quiz-" + encodeURIComponent(new URL(scope).pathname) + ":";
-const cacheName = cachePrefix + "5ac44f9b9cde6344";
+const cacheName = cachePrefix + "46772eca3f3ab078";
 const assets = ["index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png"]
   .map(path => new URL(path, scope).href);
 self.addEventListener("install", event => {
