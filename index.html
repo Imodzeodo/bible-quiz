@@ -1362,7 +1362,7 @@ function tone(freq, dur, type = "sine", when = 0, vol = 0.14) {
   if (game().muted) return;
   try {
     audio ??= new (window.AudioContext || window.webkitAudioContext)();
-    if (audio.state === "suspended") audio.resume();
+    if (audio.state === "suspended") audio.resume()?.catch?.(() => {}); // iOS가 소리 재생을 거부해도 오류를 남기지 않는다
     const t = audio.currentTime + when;
     const osc = audio.createOscillator();
     const gain = audio.createGain();
@@ -4171,7 +4171,11 @@ if (["http:", "https:"].includes(location.protocol)) {
   const manifest = node("link");
   manifest.rel = "manifest";
   manifest.href = "./manifest.webmanifest";
-  document.head.append(manifest);
+  // 아이폰 '홈 화면에 추가'는 이 아이콘을 쓴다(없으면 화면 캡처가 아이콘이 됨).
+  const touchIcon = node("link");
+  touchIcon.rel = "apple-touch-icon";
+  touchIcon.href = "./icon-192.png";
+  document.head.append(manifest, touchIcon);
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("./sw.js").then(() => navigator.serviceWorker.ready).then(() => {
       offlineReady = true;
