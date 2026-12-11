@@ -777,6 +777,140 @@ li.panel p.right {
 .book-shuffle[aria-pressed="true"] {
   background: var(--ink); color: var(--canvas); border-color: var(--ink);
 }
+/* ───── exam ───── */
+.exam-launch {
+  background: var(--surface-card);
+  color: var(--ink);
+  border: 1px solid var(--border-strong);
+}
+@media (hover: hover) {
+  .exam-launch:hover:not(:disabled) {
+    background: var(--surface-soft);
+    border-color: var(--ink);
+    box-shadow: var(--shadow-float);
+  }
+}
+.exam-opts {
+  display: flex; flex-wrap: wrap; gap: var(--space-sm);
+  margin-block: var(--space-sm) var(--space-base);
+}
+.exam-opts button {
+  min-height: 44px; padding: var(--space-sm) var(--space-base);
+  border-radius: var(--radius-full); font-size: var(--text-body-sm);
+}
+.exam-opts button[aria-pressed="true"] {
+  background: var(--ink); color: var(--canvas); border-color: var(--ink); font-weight: 600;
+}
+.exam-book-picker { margin-block: var(--space-sm) var(--space-base); }
+.exam-book-grid {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-xs); margin-block: var(--space-xs) var(--space-md);
+}
+@media (min-width: 34rem) {
+  .exam-book-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.exam-book-grid button {
+  min-height: 44px; padding: var(--space-xs) var(--space-sm);
+  text-align: start; font-size: var(--text-body-sm);
+  display: flex; justify-content: space-between; align-items: center; gap: var(--space-xs);
+}
+.exam-book-grid button small { font-variant-numeric: tabular-nums; }
+.exam-book-grid button[aria-pressed="true"] {
+  background: var(--ink); color: var(--canvas); border-color: var(--ink); font-weight: 600;
+}
+.exam-book-grid button[aria-pressed="true"] small { color: var(--canvas); }
+.exam-start { width: 100%; margin-top: var(--space-sm); }
+
+.exam-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm);
+  padding: var(--space-md) var(--space-base);
+  background: var(--surface-card);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-float);
+  margin-block: var(--space-base);
+}
+.exam-timer {
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-display-sm); font-weight: 700; color: var(--ink);
+}
+.exam-timer.low { color: var(--error); animation: flicker .8s infinite alternate; }
+.exam-progress {
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-body-sm); font-weight: 600; color: var(--muted);
+}
+.exam-bar button { min-height: 44px; padding: 8px 14px; font-size: var(--text-body-sm); }
+.choices button.exam-selected {
+  border: 2px solid var(--ink); background: var(--surface-soft); font-weight: 600;
+}
+.choices button.exam-selected span:first-child { color: var(--ink); }
+.grid button.exam-done { background: var(--surface-strong); border-color: var(--ink); font-weight: 600; }
+.grid button.exam-blank { border-style: dashed; color: var(--muted); }
+.exam-legend { font-size: var(--text-caption-sm); margin: var(--space-sm) 0 0; }
+
+.exam-history-btn {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-sm);
+  width: 100%; padding: var(--space-md) var(--space-base);
+  border-radius: var(--radius-md); text-align: start;
+}
+.exam-history-meta {
+  display: block; font-size: var(--text-caption-sm); color: var(--muted); font-variant-numeric: tabular-nums;
+}
+.exam-review-q {
+  font-size: var(--text-title-md); font-weight: 600; color: var(--ink);
+  margin: var(--space-sm) 0; white-space: pre-line; overflow-wrap: anywhere;
+}
+.exam-review-item p.wrong {
+  padding: var(--space-xs) var(--space-md);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--wrong);
+  font-weight: 600;
+}
+
+.stat-days {
+  display: grid; grid-template-columns: repeat(14, minmax(0, 1fr));
+  gap: var(--space-xs); align-items: end; height: 9rem; padding-top: var(--space-md);
+}
+.stat-day {
+  display: grid; grid-template-rows: 1fr 1.25em; align-items: end; justify-items: center;
+  gap: var(--space-xs); height: 100%; min-width: 0;
+}
+.stat-day-track {
+  width: 100%; height: 100%; display: flex; align-items: flex-end; justify-content: center;
+}
+.stat-day-bar {
+  width: 100%; min-height: 3px;
+  border-radius: var(--radius-xs) var(--radius-xs) 0 0;
+  background: var(--surface-strong);
+}
+.stat-day-bar.active { background: var(--primary); }
+.stat-day-bar.goal { background: var(--right); }
+.stat-day-label {
+  font-size: var(--text-micro); color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums;
+}
+.stat-day:first-child .stat-day-label { justify-self: start; }
+.stat-day:last-child .stat-day-label { justify-self: end; }
+.stat-books { display: grid; gap: var(--space-sm); margin-block: var(--space-base); }
+.stat-book-row {
+  display: grid; gap: var(--space-xs); width: 100%; min-height: 44px;
+  padding: var(--space-md) var(--space-base);
+  border-radius: var(--radius-md); text-align: start;
+}
+.stat-book-head {
+  display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-sm);
+  font-size: var(--text-body-sm); font-variant-numeric: tabular-nums;
+}
+.stat-book-head strong { color: var(--ink); font-size: var(--text-title-md); }
+.stat-book-head span { color: var(--muted); }
+.stat-meter {
+  width: 100%; height: 8px; border-radius: var(--radius-full);
+  background: var(--surface-strong); overflow: hidden;
+}
+.stat-meter i { display: block; height: 100%; border-radius: var(--radius-full); background: var(--primary); }
+.stat-meter i.low { background: var(--wrong); }
+.stat-meter i.high { background: var(--right); }
+.stat-weak-btn { width: 100%; margin-block: var(--space-sm) var(--space-base); }
+/* ───── /exam ───── */
 .book-after { margin-top: var(--space-lg); }
 
 .book-summary {
@@ -815,6 +949,49 @@ main > ul:not(.book-outline) > li:not(.panel):not(:has(button)) {
   font-size: var(--text-body-sm);
 }
 
+/* ───── review ───── */
+.srs-launch {
+  grid-column: 1 / -1;
+  background: var(--surface-card);
+  color: var(--ink);
+  border: 2px solid var(--accent);
+  box-shadow: var(--shadow-float);
+}
+main .bigbtns button.srs-launch.srs-done:disabled {
+  background: var(--right-bg);
+  color: var(--right);
+  border: 1px solid var(--right);
+  box-shadow: none;
+}
+.star-toggle {
+  margin-inline-start: auto;
+  min-width: 44px; min-height: 44px; width: 44px; height: 44px;
+  padding: 0; border-radius: var(--radius-full);
+  display: inline-grid; place-items: center;
+  font-size: 1.3rem; line-height: 1; flex-shrink: 0;
+  color: var(--muted);
+  background: var(--surface-card);
+  border: 1px solid var(--hairline);
+}
+.star-toggle[aria-pressed="true"] {
+  color: var(--fire);
+  border-color: var(--fire);
+  background: var(--surface-soft);
+}
+.review-bar { margin-block: var(--space-sm); }
+.review-done h2 { margin-top: 0; }
+@media (hover: hover) {
+  .srs-launch:hover:not(:disabled) {
+    background: var(--surface-soft);
+    border-color: var(--accent-hover);
+  }
+  .star-toggle:hover:not(:disabled) {
+    border-color: var(--ink);
+    background: var(--surface-soft);
+  }
+}
+/* ───── /review ───── */
+
 .flash-face {
   display: grid; gap: var(--space-md); align-content: start;
   min-height: 13.5rem; width: 100%; padding: var(--space-lg); margin-block: var(--space-base);
@@ -847,6 +1024,169 @@ main > ul:not(.book-outline) > li:not(.panel):not(:has(button)) {
 }
 .offline-status { font-weight: 600; color: var(--right); }
 
+/* ───── gesture ───── */
+html { overflow-x: clip; }
+body { touch-action: pan-y pinch-zoom; }
+
+.flash-face {
+  position: relative;
+  overflow: hidden;
+  touch-action: pan-y pinch-zoom;
+}
+.flash-face.is-dragging {
+  transition: none !important;
+  user-select: none;
+  -webkit-user-select: none;
+  will-change: transform;
+}
+.flash-face.is-snapping {
+  transition: transform .32s cubic-bezier(.22, 1.35, .36, 1), opacity .2s ease;
+}
+.flash-face.is-flying {
+  transition: transform .22s cubic-bezier(.22, .61, .36, 1), opacity .22s ease-out;
+}
+.flash-stamp {
+  position: absolute;
+  top: var(--space-base);
+  padding: var(--space-xs) var(--space-md);
+  border: 2px solid currentColor;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-body-sm);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+.flash-stamp-know {
+  left: var(--space-base);
+  color: var(--right);
+  background: var(--right-bg);
+  transform: rotate(-10deg) scale(.85);
+}
+.flash-stamp-dunno {
+  right: var(--space-base);
+  color: var(--wrong);
+  background: var(--wrong-bg);
+  transform: rotate(10deg) scale(.85);
+}
+.flash-face.is-snapping .flash-stamp {
+  transition: transform .22s ease, opacity .22s ease;
+}
+
+.quiz-stage {
+  touch-action: pan-y pinch-zoom;
+  will-change: transform, opacity;
+}
+.quiz-stage.is-dragging {
+  transition: none !important;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.quiz-stage.is-snapping {
+  transition: transform .26s cubic-bezier(.22, 1.2, .36, 1), opacity .2s ease;
+}
+.quiz-stage.slide-out-next {
+  transition: transform .13s ease-in, opacity .13s ease-in;
+  transform: translate3d(-48px, 0, 0);
+  opacity: 0;
+}
+.quiz-stage.slide-out-prev {
+  transition: transform .13s ease-in, opacity .13s ease-in;
+  transform: translate3d(48px, 0, 0);
+  opacity: 0;
+}
+.quiz-stage.slide-in-next {
+  animation: quiz-in-next .18s cubic-bezier(.22, .8, .3, 1);
+}
+.quiz-stage.slide-in-prev {
+  animation: quiz-in-prev .18s cubic-bezier(.22, .8, .3, 1);
+}
+.quiz-stage.quiz-nudge {
+  animation: quiz-nudge .34s ease-out;
+}
+@keyframes quiz-in-next {
+  from { opacity: 0; transform: translate3d(48px, 0, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes quiz-in-prev {
+  from { opacity: 0; transform: translate3d(-48px, 0, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes quiz-nudge {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  20%, 60% { transform: translate3d(-10px, 0, 0); }
+  40%, 80% { transform: translate3d(8px, 0, 0); }
+}
+
+.edge-back {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 95;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-full);
+  background: var(--surface-card);
+  color: var(--ink);
+  border: 1px solid var(--hairline);
+  box-shadow: var(--shadow-float);
+  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(-52px, 50vh, 0) scale(.75);
+  will-change: transform, opacity;
+}
+.edge-back.is-retracting {
+  transition: transform .22s cubic-bezier(.22, 1, .36, 1), opacity .2s ease;
+}
+.edge-back.ready {
+  background: var(--accent);
+  color: var(--on-primary);
+  border-color: var(--accent);
+}
+
+.choices button {
+  transition: transform .12s cubic-bezier(.22, 1, .36, 1), background-color .15s ease, border-color .15s ease, box-shadow .15s ease, color .15s ease;
+}
+.choices button:active:not(:disabled) {
+  transform: scale(0.975);
+}
+.progress-track {
+  width: 100%;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: var(--surface-strong);
+  overflow: hidden;
+}
+.progress-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--primary);
+  border-radius: var(--radius-full);
+  transform-origin: left center;
+  transition: transform .35s cubic-bezier(.22, 1, .36, 1);
+  will-change: transform;
+}
+.hud .xpbar i {
+  width: 100%;
+  transform-origin: left center;
+  transition: transform .45s cubic-bezier(.22, 1, .36, 1);
+  will-change: transform;
+}
+.toast {
+  animation: toast-slide 2.7s cubic-bezier(.22, 1, .36, 1) forwards;
+  will-change: transform, opacity;
+}
+@keyframes toast-slide {
+  0% { opacity: 0; transform: translate3d(0, -100%, 0); }
+  12% { opacity: 1; transform: translate3d(0, 0, 0); }
+  86% { opacity: 1; transform: translate3d(0, 0, 0); }
+  100% { opacity: 0; transform: translate3d(0, -36%, 0); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
@@ -866,7 +1206,7 @@ const roundQuestions = rounds.flatMap(round => round.questions);
 const questions = new Map([...roundQuestions, ...bookOnly].map(question => [question.id, question]));
 const bookById = new Map(books.map(book => [book.id, book]));
 const reviewTitle = "오답 다시 풀기";
-const emptyState = () => ({ rounds: {}, wrong: {}, view: { screen: "home" }, books: {}, mastery: {} });
+const emptyState = () => ({ rounds: {}, wrong: {}, view: { screen: "home" }, books: {}, mastery: {}, srs: {}, stars: {}, exams: [], exam: null });
 const isRecord = value => value !== null && typeof value === "object" && !Array.isArray(value);
 const isIndex = value => Number.isInteger(value) && value >= 0;
 const isAnswers = value => isRecord(value) && Object.values(value).every(answer =>
@@ -892,6 +1232,8 @@ function isBackup(value) {
     (!record.retry || (isQuizRecord(record.retry) && isIds(record.retry.ids))) &&
     (!record.deck || (isRecord(record.deck) && isIds(record.deck.ids) && typeof record.deck.flipped === "boolean"))
   ))) return false;
+  if (!isReviewBackup(value)) return false;
+  if (!isExamBackup(value)) return false;
   return true;
 }
 
@@ -914,6 +1256,8 @@ function addBookFields(record) {
       }
     }
   }
+  addReviewFields(record);
+  addExamFields(record);
   return record;
 }
 
@@ -924,7 +1268,8 @@ try {
   lastSavedRaw = localStorage.getItem(storageKey);
   const stored = JSON.parse(lastSavedRaw);
   if (stored?.rounds && stored?.wrong && stored?.view) {
-    migrated = stored.books === undefined || stored.mastery === undefined;
+    migrated = stored.books === undefined || stored.mastery === undefined || needsReviewMigration(stored) ||
+      stored.exams === undefined || stored.exam === undefined;
     state = addBookFields(stored);
   }
 } catch {
@@ -1167,6 +1512,7 @@ function hud() {
   const bar = node("div", undefined, "hud");
   const fill = node("i");
   fill.style.width = `${Math.round(100 * info.into / info.need)}%`;
+  animateScaleBar(fill, "hud:xp", info.into / info.need);
   const xpbar = node("div", undefined, "xpbar");
   xpbar.title = `${info.into}/${info.need} XP`;
   xpbar.append(fill);
@@ -1276,11 +1622,7 @@ function counts(items, answered) {
 }
 
 function progress(current, total) {
-  const track = node("progress");
-  track.value = current;
-  track.max = total || 1;
-  track.setAttribute("aria-label", `진행률 ${current}/${total}`);
-  return track;
+  return smoothProgress(current, total);
 }
 
 function openRound(round) {
@@ -1338,11 +1680,14 @@ function home() {
   }
   big.append(button(`⚡ 60초 번개 퀴즈${g.speedBest ? ` (최고 ${g.speedBest})` : ""}`, () => startSpeed(), "zap"));
   big.append(button("📚 권별 공부", () => go({ screen: "books" }), "book-launch"));
+  big.append(srsLaunchButton());
+  examHomeButtons(big);
   app.append(big);
 
   const actions = node("div", undefined, "row");
   actions.append(
     button("오답 노트", () => go({ screen: "wrong" }), "primary"),
+    starLaunchButton("home"),
     button("설정", () => go({ screen: "settings" }))
   );
   app.append(node("p", `푼 문제 ${totals.total}개 · 정답률 ${percent}%`), actions);
@@ -1492,6 +1837,7 @@ function bookList() {
     resume.append(button(`이어서: ${recent.book}`, () => openBook(recent), "primary"));
     app.append(resume);
   }
+  app.append(starBookBar());
   for (const [side, label] of [["OT", "구약"], ["NT", "신약"]]) {
     app.append(node("h2", label));
     const groups = new Map();
@@ -1719,6 +2065,7 @@ function flashCards(book, record) {
   function rate(known) {
     if (!deck.ids.length) return;
     const id = deck.ids.shift();
+    updateSrs(id, known);
     if (!known) deck.ids.push(id);
     deck.flipped = false;
     if (!calm) cardEnter = "card-next";
@@ -1731,7 +2078,486 @@ function flashCards(book, record) {
              progress(total - deck.ids.length, total), face);
   if (deck.flipped) references(question, app, "flash-passage");
   app.append(actions);
+  attachFlashSwipe(face, rate);
 }
+
+/* ───── gesture ───── */
+const EDGE_ZONE = 24;
+const isStandalone = () => Boolean(navigator.standalone || matchMedia("(display-mode: standalone)").matches);
+const isReducedMotion = () => calm || matchMedia("(prefers-reduced-motion: reduce)").matches;
+const isEdgeBackClaim = e => isStandalone() && view.screen !== "home" && e.clientX <= EDGE_ZONE;
+
+const prevProgress = new Map();
+let barSlot = 0;
+let barSlotQueued = false;
+function nextBarSlot() {
+  if (!barSlotQueued) {
+    barSlotQueued = true;
+    queueMicrotask(() => { barSlot = 0; barSlotQueued = false; });
+  }
+  return barSlot++;
+}
+function animateScaleBar(fill, key, ratio) {
+  const next = Math.max(0, Math.min(1, Number.isFinite(ratio) ? ratio : 0));
+  fill.style.width = "100%";
+  const prev = prevProgress.get(key);
+  prevProgress.set(key, next);
+  if (!isReducedMotion() && prev !== undefined && prev !== next) {
+    fill.style.transition = "none";
+    fill.style.transform = `scaleX(${prev})`;
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      if (!fill.isConnected) return;
+      fill.style.transition = "";
+      fill.style.transform = `scaleX(${next})`;
+    }));
+  } else {
+    fill.style.transform = `scaleX(${next})`;
+  }
+}
+function smoothProgress(current, total) {
+  const track = node("div", undefined, "progress-track");
+  track.setAttribute("role", "progressbar");
+  track.setAttribute("aria-valuemin", "0");
+  track.setAttribute("aria-valuemax", String(total || 1));
+  track.setAttribute("aria-valuenow", String(current));
+  track.setAttribute("aria-label", `진행률 ${current}/${total}`);
+  const fill = node("i", undefined, "progress-fill");
+  track.append(fill);
+  const slot = nextBarSlot();
+  const tab = view.screen === "book" ? (state.books[view.book]?.tab ?? "") : "";
+  const key = `${view.screen}:${view.round ?? view.book ?? ""}:${tab}:${slot}`;
+  animateScaleBar(fill, key, total ? current / total : 0);
+  return track;
+}
+
+function attachFlashSwipe(face, rate) {
+  const knowStamp = node("span", "😎 알아요", "flash-stamp flash-stamp-know");
+  knowStamp.setAttribute("aria-hidden", "true");
+  const dunnoStamp = node("span", "😅 몰라요", "flash-stamp flash-stamp-dunno");
+  dunnoStamp.setAttribute("aria-hidden", "true");
+  face.append(knowStamp, dunnoStamp);
+
+  let activeId = null, dir = null, startX = 0, startY = 0, startT = 0;
+  let lastX = 0, lastT = 0, dx = 0, vx = 0, raf = 0;
+  let swiped = false, swipedTimer = 0, flying = false;
+
+  const paint = () => {
+    raf = 0;
+    const threshold = Math.max(80, face.offsetWidth * 0.30);
+    const ratio = Math.min(1, Math.abs(dx) / threshold);
+    const deg = Math.max(-14, Math.min(14, dx / 18));
+    face.style.transform = isReducedMotion()
+      ? `translate3d(${dx}px, 0, 0)`
+      : `translate3d(${dx}px, 0, 0) rotate(${deg.toFixed(2)}deg)`;
+    if (dx > 0) {
+      knowStamp.style.opacity = ratio.toFixed(3);
+      knowStamp.style.transform = `rotate(-10deg) scale(${(0.85 + 0.15 * ratio).toFixed(3)})`;
+      dunnoStamp.style.opacity = "0";
+    } else if (dx < 0) {
+      dunnoStamp.style.opacity = ratio.toFixed(3);
+      dunnoStamp.style.transform = `rotate(10deg) scale(${(0.85 + 0.15 * ratio).toFixed(3)})`;
+      knowStamp.style.opacity = "0";
+    } else {
+      knowStamp.style.opacity = "0";
+      dunnoStamp.style.opacity = "0";
+    }
+  };
+
+  const snapBack = () => {
+    face.classList.remove("is-dragging");
+    face.classList.add("is-snapping");
+    face.style.transform = "";
+    knowStamp.style.opacity = "0";
+    dunnoStamp.style.opacity = "0";
+    knowStamp.style.transform = "";
+    dunnoStamp.style.transform = "";
+    const end = e => {
+      if (e && e.target !== face) return;
+      face.classList.remove("is-snapping");
+    };
+    face.addEventListener("transitionend", end, { once: true });
+    setTimeout(() => face.classList.remove("is-snapping"), 360);
+  };
+
+  const cleanup = () => {
+    window.removeEventListener("pointermove", onMove);
+    window.removeEventListener("pointerup", onUp);
+    window.removeEventListener("pointercancel", onCancel);
+    if (raf) { cancelAnimationFrame(raf); raf = 0; }
+    if (activeId !== null) {
+      try { face.releasePointerCapture?.(activeId); } catch {}
+    }
+    activeId = null;
+  };
+
+  const onMove = e => {
+    if (e.pointerId !== activeId) return;
+    if (!face.isConnected) { cleanup(); return; }
+    const mx = e.clientX - startX;
+    const my = e.clientY - startY;
+    if (!dir) {
+      if (Math.abs(mx) < 10 && Math.abs(my) < 10) return;
+      if (Math.abs(my) >= Math.abs(mx)) { dir = "y"; cleanup(); return; }
+      dir = "x";
+      face.classList.remove("flip-in", "card-next", "is-snapping");
+      face.classList.add("is-dragging");
+      try { face.setPointerCapture?.(e.pointerId); } catch {}
+    }
+    dx = mx;
+    const now = e.timeStamp || performance.now();
+    const dt = now - lastT;
+    if (dt > 0 && e.clientX !== lastX) {
+      const inst = (e.clientX - lastX) / dt;
+      vx = vx ? vx * 0.4 + inst * 0.6 : inst;
+      lastX = e.clientX;
+      lastT = now;
+    }
+    if (!raf) raf = requestAnimationFrame(paint);
+  };
+
+  const onUp = e => {
+    if (e.pointerId !== activeId) return;
+    const wasX = dir === "x";
+    dx = e.clientX - startX;
+    const now = e.timeStamp || performance.now();
+    const dt = now - lastT;
+    if (wasX && dt > 0 && dt < 100 && e.clientX !== lastX) {
+      const inst = (e.clientX - lastX) / dt;
+      vx = vx ? vx * 0.4 + inst * 0.6 : inst;
+      lastT = now;
+    }
+    cleanup();
+    if (!wasX) return;
+    swiped = true;
+    swipedTimer = setTimeout(() => { swiped = false; }, 400);
+    const threshold = Math.max(80, face.offsetWidth * 0.30);
+    const effVx = (now - lastT > 100) ? 0 : (vx || dx / Math.max(1, now - startT));
+    const fastFlick = Math.abs(effVx) >= 0.55 && Math.abs(dx) >= 30 && Math.sign(effVx) === Math.sign(dx);
+    if (Math.abs(dx) >= threshold || fastFlick) {
+      const known = dx > 0;
+      flying = true;
+      buzz(12);
+      if (isReducedMotion()) { rate(known); return; }
+      knowStamp.style.opacity = known ? "1" : "0";
+      dunnoStamp.style.opacity = known ? "0" : "1";
+      face.classList.remove("is-dragging");
+      face.classList.add("is-flying");
+      const exitX = (known ? 1 : -1) * (innerWidth + 80);
+      const exitDeg = known ? 18 : -18;
+      face.style.transform = `translate3d(${exitX}px, 0, 0) rotate(${exitDeg}deg)`;
+      face.style.opacity = "0";
+      let done = false;
+      const commit = () => { if (done) return; done = true; rate(known); };
+      face.addEventListener("transitionend", ev => { if (ev.target === face) commit(); });
+      setTimeout(commit, 260);
+    } else {
+      snapBack();
+    }
+  };
+
+  const onCancel = e => {
+    if (e.pointerId !== activeId) return;
+    const wasX = dir === "x";
+    cleanup();
+    if (wasX) {
+      swiped = true;
+      swipedTimer = setTimeout(() => { swiped = false; }, 400);
+      snapBack();
+    }
+  };
+
+  face.addEventListener("click", e => {
+    if (!swiped && !flying) return;
+    e.stopImmediatePropagation();
+    e.preventDefault();
+    swiped = false;
+    clearTimeout(swipedTimer);
+  }, true);
+
+  face.addEventListener("pointerdown", e => {
+    if (flying || activeId !== null || face.classList.contains("flip-out")) return;
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    if (isEdgeBackClaim(e)) return;
+    swiped = false;
+    clearTimeout(swipedTimer);
+    activeId = e.pointerId;
+    dir = null;
+    startX = lastX = e.clientX;
+    startY = e.clientY;
+    startT = lastT = e.timeStamp || performance.now();
+    dx = 0;
+    vx = 0;
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onCancel);
+  });
+}
+
+let quizEnter = null;
+let quizSliding = false;
+let activeQuiz = null;
+
+async function slideQuizOut(delta) {
+  if (quizSliding) return false;
+  if (!delta || isReducedMotion()) { quizEnter = null; return true; }
+  const stage = app.querySelector(".quiz-stage");
+  if (!stage) return true;
+  quizSliding = true;
+  const dir = delta > 0 ? "next" : "prev";
+  quizEnter = { dir, at: Date.now() };
+  stage.classList.remove("is-dragging", "is-snapping", "slide-in-next", "slide-in-prev", "quiz-nudge");
+  void stage.offsetWidth;
+  stage.classList.add(dir === "next" ? "slide-out-next" : "slide-out-prev");
+  stage.style.transform = "";
+  stage.style.opacity = "";
+  await new Promise(resolve => {
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      stage.removeEventListener("transitionend", onEnd);
+      resolve();
+    };
+    const onEnd = e => { if (e.target === stage) finish(); };
+    const timer = setTimeout(finish, 180);
+    stage.addEventListener("transitionend", onEnd);
+  });
+  quizSliding = false;
+  return true;
+}
+
+function nudgeQuiz(stage) {
+  stage.classList.remove("is-dragging", "is-snapping", "quiz-nudge", "slide-in-next", "slide-in-prev");
+  stage.style.transform = "";
+  stage.style.opacity = "";
+  live.textContent = "먼저 답을 선택해 주세요";
+  if (isReducedMotion()) return;
+  buzz(20);
+  void stage.offsetWidth;
+  stage.classList.add("quiz-nudge");
+  stage.addEventListener("animationend", e => {
+    if (e.target === stage) stage.classList.remove("quiz-nudge");
+  }, { once: true });
+}
+
+function setupQuizGesture(ctx) {
+  const navEl = [...app.children].find(el => el.matches("nav.nav"));
+  const quizTrack = [...app.children].filter(el => el.classList.contains("progress-track")).pop();
+  if (!quizTrack || !navEl) { activeQuiz = null; return; }
+  const stage = node("div", undefined, "quiz-stage");
+  let cur = quizTrack.nextSibling;
+  while (cur && cur !== navEl) {
+    const next = cur.nextSibling;
+    stage.append(cur);
+    cur = next;
+  }
+  app.insertBefore(stage, navEl);
+  if (quizEnter && Date.now() - quizEnter.at < 1000 && !isReducedMotion()) {
+    const cls = quizEnter.dir === "next" ? "slide-in-next" : "slide-in-prev";
+    stage.classList.add(cls);
+    stage.addEventListener("animationend", e => {
+      if (e.target === stage) stage.classList.remove(cls);
+    }, { once: true });
+  }
+  quizEnter = null;
+  activeQuiz = { ...ctx, stage };
+}
+
+function initQuizSwipe() {
+  let activeId = null, dir = null, startX = 0, startY = 0, dx = 0, dy = 0, raf = 0;
+  let swiped = false, swipedTimer = 0;
+
+  const snapStage = stage => {
+    stage.classList.remove("is-dragging");
+    stage.classList.add("is-snapping");
+    stage.style.transform = "";
+    stage.style.opacity = "";
+    stage.addEventListener("transitionend", e => {
+      if (e.target === stage) stage.classList.remove("is-snapping");
+    }, { once: true });
+    setTimeout(() => stage.classList.remove("is-snapping"), 320);
+  };
+
+  const paint = () => {
+    raf = 0;
+    if (!activeQuiz || dir !== "x" || !activeQuiz.stage.isConnected) return;
+    const canNext = activeQuiz.answered && activeQuiz.index + 1 < activeQuiz.total;
+    const canPrev = activeQuiz.index > 0;
+    const allowed = dx < 0 ? canNext : canPrev;
+    const offset = allowed ? Math.max(-64, Math.min(64, dx * 0.35)) : Math.max(-22, Math.min(22, dx * 0.14));
+    activeQuiz.stage.style.transform = `translate3d(${offset.toFixed(1)}px, 0, 0)`;
+    if (allowed && !isReducedMotion()) {
+      activeQuiz.stage.style.opacity = String((1 - Math.min(0.28, Math.abs(dx) / 340)).toFixed(3));
+    }
+  };
+
+  app.addEventListener("click", e => {
+    if (!swiped) return;
+    e.stopImmediatePropagation();
+    e.preventDefault();
+    swiped = false;
+    clearTimeout(swipedTimer);
+  }, true);
+
+  app.addEventListener("pointerdown", e => {
+    if (!activeQuiz || !activeQuiz.stage.isConnected || quizSliding || activeId !== null) return;
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    if (isEdgeBackClaim(e)) return;
+    if (e.target.closest(".hud, .nav, details, .book-tabs, input, textarea, select, .flash-face")) return;
+    swiped = false;
+    clearTimeout(swipedTimer);
+    activeId = e.pointerId;
+    dir = null;
+    startX = e.clientX;
+    startY = e.clientY;
+    dx = 0;
+    dy = 0;
+  });
+
+  window.addEventListener("pointermove", e => {
+    if (e.pointerId !== activeId) return;
+    if (!activeQuiz || !activeQuiz.stage.isConnected) {
+      if (raf) { cancelAnimationFrame(raf); raf = 0; }
+      activeId = null; dir = null;
+      return;
+    }
+    dx = e.clientX - startX;
+    dy = e.clientY - startY;
+    if (!dir) {
+      if (Math.abs(dx) < 12 && Math.abs(dy) < 12) return;
+      if (Math.abs(dx) <= Math.abs(dy) * 1.2) { dir = "y"; activeId = null; return; }
+      dir = "x";
+      activeQuiz.stage.classList.remove("is-snapping", "slide-in-next", "slide-in-prev", "quiz-nudge");
+      activeQuiz.stage.classList.add("is-dragging");
+    }
+    if (!raf) raf = requestAnimationFrame(paint);
+  });
+
+  const endSwipe = (e, cancelled) => {
+    if (e.pointerId !== activeId) return;
+    const ctx = activeQuiz;
+    const stage = ctx?.stage;
+    dx = e.clientX - startX;
+    dy = e.clientY - startY;
+    const wasX = dir === "x";
+    if (raf) { cancelAnimationFrame(raf); raf = 0; }
+    activeId = null;
+    dir = null;
+    if (!wasX || !stage || !stage.isConnected) return;
+    swiped = true;
+    swipedTimer = setTimeout(() => { swiped = false; }, 400);
+    if (!cancelled) {
+      const dominant = Math.abs(dx) >= 60 && Math.abs(dx) > Math.abs(dy) * 1.2;
+      if (dominant && dx <= -60) {
+        if (!ctx.answered) { nudgeQuiz(stage); return; }
+        if (ctx.index + 1 < ctx.total) { ctx.move(ctx.index + 1); return; }
+      }
+      if (dominant && dx >= 60 && ctx.index > 0) {
+        ctx.move(ctx.index - 1);
+        return;
+      }
+    }
+    snapStage(stage);
+  };
+
+  window.addEventListener("pointerup", e => endSwipe(e, false));
+  window.addEventListener("pointercancel", e => endSwipe(e, true));
+}
+
+function initEdgeBack() {
+  const indicator = node("div", undefined, "edge-back");
+  indicator.setAttribute("aria-hidden", "true");
+  indicator.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20"><path d="M15 18l-6-6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  document.body.append(indicator);
+
+  let activeId = null, dir = null, startX = 0, startY = 0, startT = 0;
+  let lastX = 0, lastT = 0, dx = 0, vx = 0, raf = 0, wasReady = false;
+
+  const paint = () => {
+    raf = 0;
+    if (dir !== "x") return;
+    const progress = Math.min(1, dx / 88);
+    const tx = Math.min(28, -44 + dx * 0.65);
+    const ty = Math.max(88, Math.min(innerHeight - 88, startY)) - 22;
+    const ready = dx >= 80;
+    const scale = 0.78 + 0.22 * progress + (ready ? 0.08 : 0);
+    indicator.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
+    indicator.style.opacity = String(Math.min(1, progress * 1.25).toFixed(3));
+    indicator.classList.toggle("ready", ready);
+    if (ready && !wasReady) { wasReady = true; buzz(10); }
+    else if (!ready) wasReady = false;
+  };
+
+  const hideIndicator = () => {
+    const ty = Math.max(88, Math.min(innerHeight - 88, startY)) - 22;
+    indicator.classList.add("is-retracting");
+    indicator.classList.remove("ready");
+    indicator.style.transform = `translate3d(-52px, ${ty.toFixed(1)}px, 0) scale(.75)`;
+    indicator.style.opacity = "0";
+  };
+
+  document.addEventListener("pointerdown", e => {
+    if (activeId !== null || !isEdgeBackClaim(e)) return;
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    activeId = e.pointerId;
+    dir = null;
+    startX = lastX = e.clientX;
+    startY = e.clientY;
+    startT = lastT = e.timeStamp || performance.now();
+    dx = 0;
+    vx = 0;
+    wasReady = false;
+  });
+
+  window.addEventListener("pointermove", e => {
+    if (e.pointerId !== activeId) return;
+    const mx = e.clientX - startX;
+    const my = e.clientY - startY;
+    if (!dir) {
+      if (Math.abs(mx) < 10 && Math.abs(my) < 10) return;
+      if (mx <= 0 || mx <= Math.abs(my) * 1.2) { activeId = null; return; }
+      dir = "x";
+      indicator.classList.remove("is-retracting");
+    }
+    dx = Math.max(0, mx);
+    const now = e.timeStamp || performance.now();
+    const dt = now - lastT;
+    if (dt > 0 && e.clientX !== lastX) {
+      const inst = (e.clientX - lastX) / dt;
+      vx = vx ? vx * 0.4 + inst * 0.6 : inst;
+      lastX = e.clientX;
+      lastT = now;
+    }
+    if (!raf) raf = requestAnimationFrame(paint);
+  });
+
+  const endEdge = (e, cancelled) => {
+    if (e.pointerId !== activeId) return;
+    const wasX = dir === "x";
+    dx = Math.max(0, e.clientX - startX);
+    const now = e.timeStamp || performance.now();
+    const dt = now - lastT;
+    if (wasX && dt > 0 && dt < 100 && e.clientX !== lastX) {
+      const inst = (e.clientX - lastX) / dt;
+      vx = vx ? vx * 0.4 + inst * 0.6 : inst;
+      lastT = now;
+    }
+    const effVx = (now - lastT > 100) ? 0 : (vx || dx / Math.max(1, now - startT));
+    if (raf) { cancelAnimationFrame(raf); raf = 0; }
+    activeId = null;
+    dir = null;
+    if (!wasX) return;
+    hideIndicator();
+    if (!cancelled && (dx >= 80 || (effVx >= 0.55 && dx >= 40))) history.back();
+  };
+
+  window.addEventListener("pointerup", e => endEdge(e, false));
+  window.addEventListener("pointercancel", e => endEdge(e, true));
+}
+
+initQuizSwipe();
+initEdgeBack();
 
 function recordBackup() {
   const panel = node("section", undefined, "panel");
@@ -1797,6 +2623,220 @@ function recordBackup() {
   return panel;
 }
 
+/* ───── review ───── */
+function formatDay(d) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+function dayAfter(days) {
+  const d = new Date();
+  d.setDate(d.getDate() + days);
+  return formatDay(d);
+}
+
+function spreadDays(id) {
+  let h = 0;
+  for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) | 0;
+  return 1 + (Math.abs(h) % 3);
+}
+
+function needsReviewMigration(record) {
+  return record.srs === undefined || record.stars === undefined;
+}
+
+function addReviewFields(record) {
+  record.stars ??= {};
+  if (record.srs === undefined) {
+    record.srs = {};
+    const seen = new Map();
+    for (const round of Object.values(record.rounds ?? {})) {
+      for (const [id, answer] of Object.entries(round.answers ?? {})) {
+        if (typeof answer?.correct === "boolean") seen.set(id, answer.correct || !record.wrong?.[id]);
+      }
+    }
+    for (const bookRec of Object.values(record.books ?? {})) {
+      for (const [id, answer] of Object.entries(bookRec.answers ?? {})) {
+        if (typeof answer?.correct === "boolean") seen.set(id, answer.correct);
+      }
+      for (const [id, answer] of Object.entries(bookRec.retry?.answers ?? {})) {
+        if (typeof answer?.correct === "boolean") seen.set(id, answer.correct);
+      }
+    }
+    for (const [id, ok] of Object.entries(record.mastery ?? {})) {
+      if (typeof ok === "boolean") seen.set(id, ok);
+    }
+    for (const [id, wrong] of Object.entries(record.wrong ?? {})) {
+      if (wrong) seen.set(id, false);
+    }
+    if (record.view?.screen === "review") {
+      for (const [id, answer] of Object.entries(record.view.answers ?? {})) {
+        if (typeof answer?.correct === "boolean") seen.set(id, answer.correct);
+      }
+    }
+    const now = today();
+    for (const [id, ok] of seen) {
+      record.srs[id] = ok ? { box: 2, due: dayAfter(spreadDays(id)) } : { box: 1, due: now };
+    }
+  }
+  return record;
+}
+
+function isReviewBackup(value) {
+  const v = value.view;
+  if (v.screen === "srs" && !(isQuizRecord(v) && isIds(v.ids))) return false;
+  if (v.screen === "star-quiz" && !(isQuizRecord(v) && isIds(v.ids) &&
+      (v.back === undefined || typeof v.back === "string"))) return false;
+  if ((v.screen === "srs-done" || v.screen === "star-done") && !(
+    isIndex(v.total) && isIndex(v.correct) &&
+    (v.celebrated === undefined || typeof v.celebrated === "boolean") &&
+    (v.back === undefined || typeof v.back === "string")
+  )) return false;
+  if ("srs" in value && (!isRecord(value.srs) || !Object.values(value.srs).every(entry =>
+    isRecord(entry) && Number.isInteger(entry.box) && entry.box >= 1 && entry.box <= 6 &&
+    typeof entry.due === "string" && /^\d{4}-\d{2}-\d{2}$/.test(entry.due)
+  ))) return false;
+  if ("stars" in value && (!isRecord(value.stars) ||
+      !Object.values(value.stars).every(flag => typeof flag === "boolean"))) return false;
+  return true;
+}
+
+function updateSrs(id, correct) {
+  state.srs ??= {};
+  const intervals = [1, 2, 4, 7, 15, 30];
+  const box = correct ? Math.min(intervals.length, (state.srs[id]?.box || 1) + 1) : 1;
+  state.srs[id] = { box, due: dayAfter(intervals[box - 1]) };
+}
+
+function dueIds() {
+  const now = today();
+  return Object.entries(state.srs ?? {})
+    .filter(([id, entry]) => questions.has(id) && entry && entry.due <= now)
+    .map(([id]) => id);
+}
+
+function startSrsReview() {
+  const picked = shuffled(dueIds())
+    .sort((a, b) => state.srs[a].due.localeCompare(state.srs[b].due) || state.srs[a].box - state.srs[b].box)
+    .slice(0, 30);
+  const ids = shuffled(picked);
+  if (!ids.length) return;
+  for (const id of ids) shownAt.delete(id);
+  go({ screen: "srs", ids, index: 0, answers: {} });
+}
+
+function srsLaunchButton() {
+  const n = dueIds().length;
+  const btn = button(n ? `🔁 오늘의 복습 ${n}문제` : "🔁 오늘 복습 끝!", () => startSrsReview(),
+                     n ? "srs-launch" : "srs-launch srs-done");
+  if (!n) btn.disabled = true;
+  return btn;
+}
+
+function starredIds() {
+  return [...questions.keys()].filter(id => state.stars?.[id]);
+}
+
+function startStarQuiz(back = "home") {
+  const ids = starredIds();
+  if (!ids.length) return;
+  for (const id of ids) shownAt.delete(id);
+  go({ screen: "star-quiz", ids, index: 0, answers: {}, back });
+}
+
+function starLaunchButton(back = "home") {
+  const n = starredIds().length;
+  const btn = button(`★ 별표 문제 ${n}`, () => startStarQuiz(back));
+  if (!n) btn.disabled = true;
+  return btn;
+}
+
+function starBookBar() {
+  const bar = node("div", undefined, "row review-bar");
+  bar.append(starLaunchButton("books"));
+  return bar;
+}
+
+function syncStarButton(btn, id) {
+  const on = Boolean(state.stars?.[id]);
+  btn.textContent = on ? "★" : "☆";
+  btn.setAttribute("aria-pressed", String(on));
+  btn.setAttribute("aria-label", on ? "별표 해제" : "별표 표시");
+  btn.title = on ? "헷갈림 표시 해제" : "헷갈림 표시";
+}
+
+function starButton(id) {
+  let busy = false;
+  const btn = button("", async () => {
+    if (busy) return;
+    busy = true;
+    state.stars ??= {};
+    if (state.stars[id]) delete state.stars[id];
+    else state.stars[id] = true;
+    await save();
+    busy = false;
+    syncStarButton(btn, id);
+  }, "star-toggle");
+  syncStarButton(btn, id);
+  return btn;
+}
+
+function finishReviewSession(kind, items, record) {
+  const score = counts(items, record.answers);
+  go({ screen: `${kind}-done`, total: items.length, correct: score.correct, celebrated: false, back: record.back });
+}
+
+function reviewDoneScreen(kind) {
+  const isSrs = kind === "srs";
+  title(isSrs ? "🎉 오늘의 복습 완료!" : "★ 별표 문제 완료!", "");
+  const total = view.total ?? 0;
+  const correct = view.correct ?? 0;
+  const pct = total ? Math.round(100 * correct / total) : 0;
+  const remaining = isSrs ? dueIds().length : starredIds().length;
+  const panel = node("section", undefined, "panel review-done");
+  panel.append(
+    node("h2", `정답 ${correct}/${total} (${pct}%)`),
+    node("p", isSrs
+      ? (remaining ? `오늘 남은 복습이 ${remaining}문제 더 있어요.` : "오늘 복습 끝! 내일 또 만나요.")
+      : (remaining ? `남은 별표 문제 ${remaining}개` : "남은 별표 문제가 없습니다."), "muted")
+  );
+  app.append(panel);
+  const actions = node("div", undefined, "row");
+  if (isSrs && remaining) {
+    actions.append(button(`🔁 다음 복습 (${Math.min(30, remaining)}문제)`, () => startSrsReview(), "primary"));
+  } else if (!isSrs && remaining) {
+    actions.append(button(`★ 별표 문제 다시 풀기 (${remaining})`, () => startStarQuiz(view.back), "primary"));
+  }
+  if (!isSrs && view.back === "books") actions.append(button("권 목록", () => go({ screen: "books" })));
+  actions.append(button("홈으로", () => go({ screen: "home" }), remaining ? "" : "primary"));
+  app.append(actions);
+  if (isSrs && !view.celebrated) {
+    view.celebrated = true;
+    save();
+    setTimeout(() => {
+      confetti(220);
+      sfx.level();
+      toast("🎉 오늘의 복습 완료!", remaining ? `남은 복습 ${remaining}문제` : "오늘 복습 끝!");
+    }, 200);
+  }
+}
+
+function renderReviewScreen() {
+  if (view.screen === "srs" && view.ids?.length && view.ids.every(id => questions.has(id))) {
+    const items = view.ids.map(id => questions.get(id));
+    quiz(items, view, "오늘의 복습", () => finishReviewSession("srs", items, view));
+    return true;
+  }
+  if (view.screen === "star-quiz" && view.ids?.length && view.ids.every(id => questions.has(id))) {
+    const items = view.ids.map(id => questions.get(id));
+    quiz(items, view, "★ 별표 문제", () => finishReviewSession("star", items, view));
+    return true;
+  }
+  if (view.screen === "srs-done") { reviewDoneScreen("srs"); return true; }
+  if (view.screen === "star-done") { reviewDoneScreen("star"); return true; }
+  return false;
+}
+/* ───── /review ───── */
+
 function settings() {
   title("설정");
   const g = game();
@@ -1825,6 +2865,730 @@ function settings() {
   }));
 }
 
+/* ───── exam ───── */
+const examConfig = { count: 50, scope: "all", books: new Set(), limitMin: 60 };
+let examTimer = 0;
+let examSubmitting = false;
+let examResultFilter = "all";
+
+function bookIdOf(question) {
+  return question.id.slice(0, question.id.lastIndexOf("-"));
+}
+
+function addExamFields(record) {
+  record.exams ??= [];
+  if (!("exam" in record)) record.exam = null;
+  return record;
+}
+
+function isExamBackup(value) {
+  if ("exams" in value) {
+    if (!Array.isArray(value.exams) || !value.exams.every(entry =>
+      isRecord(entry) &&
+      typeof entry.id === "string" &&
+      typeof entry.at === "number" && Number.isFinite(entry.at) &&
+      typeof entry.scopeLabel === "string" &&
+      isIndex(entry.limitMin) &&
+      isIndex(entry.elapsedSec) &&
+      typeof entry.timedOut === "boolean" &&
+      isIds(entry.ids) &&
+      isAnswers(entry.answers) &&
+      isIndex(entry.score) &&
+      isIndex(entry.total) &&
+      typeof entry.grade === "string"
+    )) return false;
+  }
+  if ("exam" in value && value.exam !== null) {
+    const cur = value.exam;
+    if (!isRecord(cur) ||
+        !isIds(cur.ids) ||
+        !isIndex(cur.index) ||
+        !isRecord(cur.answers) ||
+        !Object.values(cur.answers).every(v => typeof v === "number" || typeof v === "string") ||
+        typeof cur.scopeLabel !== "string" ||
+        !isIndex(cur.limitMin) ||
+        typeof cur.startedAt !== "number" || !Number.isFinite(cur.startedAt) ||
+        !(cur.endAt === null || (typeof cur.endAt === "number" && Number.isFinite(cur.endAt)))) {
+      return false;
+    }
+  }
+  return true;
+}
+
+function examHomeButtons(big) {
+  big.append(
+    button(state.exam ? "📝 모의고사 (진행 중)" : "📝 모의고사", () => go({ screen: "exam-setup" }), "exam-launch"),
+    button("📊 통계", () => go({ screen: "stats" }), "exam-launch")
+  );
+}
+
+function examRender() {
+  if (view.screen !== "exam" && examTimer) {
+    clearInterval(examTimer);
+    examTimer = 0;
+  }
+  if (view.screen === "exam-setup") { examSetupScreen(); return true; }
+  if (view.screen === "exam") { examScreen(); return true; }
+  if (view.screen === "exam-result") { examResultScreen(view.id); return true; }
+  if (view.screen === "stats") { statsScreen(); return true; }
+  return false;
+}
+
+function examPool() {
+  if (examConfig.scope === "OT" || examConfig.scope === "NT") {
+    return roundQuestions.filter(q => q.testament === examConfig.scope);
+  }
+  if (examConfig.scope === "books") {
+    return roundQuestions.filter(q => examConfig.books.has(bookIdOf(q)));
+  }
+  return roundQuestions;
+}
+
+function examScopeLabel() {
+  if (examConfig.scope === "all") return "전체";
+  if (examConfig.scope === "OT") return "구약";
+  if (examConfig.scope === "NT") return "신약";
+  const selected = books.filter(b => examConfig.books.has(b.id));
+  if (!selected.length) return "권 미선택";
+  return selected.length === 1 ? selected[0].book : `${selected[0].book} 외 ${selected.length - 1}권`;
+}
+
+function formatClock(sec) {
+  const s = Math.max(0, sec);
+  return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+}
+
+function formatDuration(sec) {
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return m ? `${m}분 ${s}초` : `${s}초`;
+}
+
+function isExamAnswered(question, raw) {
+  return question.type === "mc"
+    ? typeof raw === "number"
+    : typeof raw === "string" && normalized(raw).length > 0;
+}
+
+function examAnsweredCount(items, session) {
+  return items.filter(q => isExamAnswered(q, session.answers[q.id])).length;
+}
+
+function examLeft() {
+  return state.exam?.endAt != null ? Math.max(0, state.exam.endAt - Date.now()) : Infinity;
+}
+
+function examSetupScreen() {
+  title("📝 모의고사");
+  if (state.exam) {
+    const active = state.exam;
+    const activeItems = active.ids.map(id => questions.get(id)).filter(Boolean);
+    const done = examAnsweredCount(activeItems, active);
+    const leftText = active.endAt == null ? "시간 제한 없음"
+      : examLeft() <= 0 ? "시간 만료됨"
+      : `남은 시간 ${formatClock(Math.ceil(examLeft() / 1000))}`;
+    const resume = node("section", undefined, "panel");
+    resume.append(
+      node("h2", "진행 중인 모의고사"),
+      node("p", `${active.scopeLabel} · ${done}/${activeItems.length}문제 풀이 · ${leftText}`)
+    );
+    const row = node("div", undefined, "row");
+    row.append(
+      button("▶ 이어서 풀기", () => go({ screen: "exam" }), "primary"),
+      button("포기하기", async () => {
+        if (!confirm("진행 중인 모의고사를 포기하고 삭제할까요?")) return;
+        state.exam = null;
+        await save();
+        render();
+      })
+    );
+    resume.append(row);
+    app.append(resume);
+  }
+
+  const setup = node("section", undefined, "panel");
+  setup.append(node("h3", "문제 수"));
+  const countsRow = node("div", undefined, "exam-opts");
+  for (const n of [50, 100]) {
+    const b = button(`${n}문제`, () => { examConfig.count = n; render(); });
+    b.setAttribute("aria-pressed", String(examConfig.count === n));
+    countsRow.append(b);
+  }
+  setup.append(countsRow, node("h3", "출제 범위"));
+
+  const scopeRow = node("div", undefined, "exam-opts");
+  for (const [id, label] of [["all", "전체"], ["OT", "구약"], ["NT", "신약"], ["books", "권 선택"]]) {
+    const b = button(label, () => { examConfig.scope = id; render(); });
+    b.setAttribute("aria-pressed", String(examConfig.scope === id));
+    scopeRow.append(b);
+  }
+  setup.append(scopeRow);
+
+  if (examConfig.scope === "books") {
+    const uniqueCounts = new Map();
+    for (const q of roundQuestions) {
+      const bid = bookIdOf(q);
+      uniqueCounts.set(bid, (uniqueCounts.get(bid) || 0) + 1);
+    }
+    const picker = node("div", undefined, "exam-book-picker");
+    if (examConfig.books.size) {
+      picker.append(button(`선택 해제 (${examConfig.books.size}권)`, () => {
+        examConfig.books.clear();
+        render();
+      }, "badge"));
+    }
+    for (const [side, label] of [["OT", "구약"], ["NT", "신약"]]) {
+      picker.append(node("p", label, "muted"));
+      const grid = node("div", undefined, "exam-book-grid");
+      for (const book of books.filter(b => b.testament === side)) {
+        const count = uniqueCounts.get(book.id) || 0;
+        if (!count) continue;
+        const selected = examConfig.books.has(book.id);
+        const toggle = button("", () => {
+          if (examConfig.books.has(book.id)) examConfig.books.delete(book.id);
+          else examConfig.books.add(book.id);
+          render();
+        });
+        toggle.setAttribute("aria-pressed", String(selected));
+        toggle.append(node("span", book.book), node("small", String(count)));
+        grid.append(toggle);
+      }
+      picker.append(grid);
+    }
+    setup.append(picker);
+  }
+
+  setup.append(node("h3", "시간 제한"));
+  const timeRow = node("div", undefined, "exam-opts");
+  for (const [min, label] of [[0, "없음"], [60, "60분"], [90, "90분"]]) {
+    const b = button(label, () => { examConfig.limitMin = min; render(); });
+    b.setAttribute("aria-pressed", String(examConfig.limitMin === min));
+    timeRow.append(b);
+  }
+  setup.append(timeRow);
+
+  const pool = examPool();
+  const actualCount = Math.min(examConfig.count, pool.length);
+  setup.append(node("p", pool.length
+    ? `선택 범위 ${pool.length}문제 중 무작위 ${actualCount}문제 출제`
+    : "출제할 권을 1권 이상 선택해 주세요.", "muted"));
+  const startBtn = button("📝 모의고사 시작", () => startExam(), "primary exam-start");
+  startBtn.disabled = pool.length === 0;
+  setup.append(startBtn);
+  app.append(setup);
+
+  const history = state.exams ?? [];
+  app.append(node("h2", `최근 기록 (${history.length}/10)`));
+  if (!history.length) {
+    app.append(node("p", "아직 완료한 모의고사가 없습니다.", "muted"));
+    return;
+  }
+  const list = node("ul");
+  for (const rec of history) {
+    const item = node("li");
+    const pct = Math.round(100 * rec.score / (rec.total || 1));
+    const when = new Date(rec.at).toLocaleString("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
+    const entry = button("", () => {
+      examResultFilter = "all";
+      go({ screen: "exam-result", id: rec.id });
+    }, "exam-history-btn");
+    const left = node("div");
+    left.append(
+      node("strong", `${rec.scopeLabel} · ${rec.score}/${rec.total} (${pct}%)`),
+      node("span", `${when} · 소요 ${formatDuration(rec.elapsedSec)}${rec.timedOut ? " · 시간 만료" : ""}`, "exam-history-meta")
+    );
+    entry.append(left, node("span", `${rec.grade}등급`, `badge grade-${rec.grade}`));
+    item.append(entry);
+    list.append(item);
+  }
+  app.append(list);
+}
+
+function startExam() {
+  const pool = examPool();
+  if (!pool.length) return;
+  if (state.exam && !confirm("진행 중인 모의고사가 있습니다. 새 모의고사를 시작하면 이전 진행 내용이 사라집니다. 계속할까요?")) return;
+  const picked = shuffled(pool).slice(0, Math.min(examConfig.count, pool.length));
+  const startedAt = Date.now();
+  state.exam = {
+    ids: picked.map(q => q.id),
+    index: 0,
+    answers: {},
+    scopeLabel: examScopeLabel(),
+    limitMin: examConfig.limitMin,
+    startedAt,
+    endAt: examConfig.limitMin ? startedAt + examConfig.limitMin * 60000 : null,
+  };
+  examResultFilter = "all";
+  go({ screen: "exam" });
+}
+
+function examTick() {
+  if (!state.exam || view.screen !== "exam" || state.exam.endAt == null) {
+    clearInterval(examTimer);
+    examTimer = 0;
+    return;
+  }
+  const left = examLeft();
+  const sec = Math.ceil(left / 1000);
+  const timer = app.querySelector(".exam-timer");
+  if (timer) {
+    timer.textContent = formatClock(sec);
+    timer.classList.toggle("low", sec <= 300);
+  }
+  if (left <= 0) submitExam(true);
+}
+
+function updateExamInPlace(items, session, currentIndex) {
+  const answered = examAnsweredCount(items, session);
+  const prog = app.querySelector(".exam-progress");
+  if (prog) prog.textContent = `풀이 ${answered}/${items.length}`;
+  const gridSummary = app.querySelector("details summary");
+  if (gridSummary) gridSummary.textContent = `문제 번호로 이동 (안 푼 문제 ${items.length - answered}개)`;
+  const curBtn = app.querySelector(`.grid button:nth-child(${currentIndex + 1})`);
+  if (curBtn) {
+    const done = isExamAnswered(items[currentIndex], session.answers[items[currentIndex].id]);
+    curBtn.className = done ? "exam-done" : "exam-blank";
+    curBtn.setAttribute("aria-label", `${currentIndex + 1}번, ${done ? "풀이 완료" : "안 품"}`);
+  }
+}
+
+function examScreen() {
+  clearInterval(examTimer);
+  examTimer = 0;
+  const session = state.exam;
+  if (!session) { examSetupScreen(); return; }
+  const items = session.ids.map(id => questions.get(id)).filter(Boolean);
+  if (!items.length) {
+    state.exam = null;
+    examSetupScreen();
+    return;
+  }
+  if (session.endAt != null) {
+    if (examLeft() <= 0) { submitExam(true); return; }
+    examTimer = setInterval(examTick, 500);
+  }
+
+  const index = Math.min(session.index, items.length - 1);
+  const question = items[index];
+  const answeredCount = examAnsweredCount(items, session);
+
+  title(`📝 모의고사 · ${index + 1}/${items.length}`, "");
+  app.append(button("모의고사 목록", () => go({ screen: "exam-setup" })), progress(index + 1, items.length));
+
+  const bar = node("div", undefined, "exam-bar");
+  const timerSec = session.endAt != null ? Math.ceil(examLeft() / 1000) : null;
+  const timerEl = node("span", timerSec !== null ? formatClock(timerSec) : "시간 제한 없음",
+                       `exam-timer${timerSec !== null && timerSec <= 300 ? " low" : ""}`);
+  bar.append(
+    node("span", `풀이 ${answeredCount}/${items.length}`, "exam-progress"),
+    timerEl,
+    button("제출하기", () => confirmSubmitExam(items))
+  );
+  app.append(bar);
+
+  const badges = node("div", undefined, "row");
+  badges.append(node("span", question.testament === "OT" ? "구약" : "신약", "badge"));
+  if (question.grade) badges.append(node("span", `${question.grade}등급`, "badge"));
+  badges.append(node("span", question.type === "mc" ? "객관식" : "주관식", "badge"));
+  app.append(badges, node("h2", question.question, "question-text"));
+
+  async function examMove(target) {
+    session.index = target;
+    await save();
+    render();
+    window.scrollTo(0, 0);
+  }
+
+  if (question.type === "mc") {
+    const choices = node("div", undefined, "choices");
+    const picked = session.answers[question.id];
+    question.choices.forEach((choice, idx) => {
+      const value = idx + 1;
+      const selected = picked === value;
+      const option = button("", async () => {
+        session.answers[question.id] = value;
+        await save();
+        render();
+      }, selected ? "exam-selected" : "");
+      option.setAttribute("aria-pressed", String(selected));
+      option.append(node("span", `${value}.`), node("span", choice));
+      choices.append(option);
+    });
+    app.append(choices);
+  } else {
+    const form = node("form", undefined, "answer-form");
+    const input = node("input");
+    input.type = "text";
+    input.autocomplete = "off";
+    input.placeholder = "정답 입력";
+    input.setAttribute("aria-label", "정답 입력");
+    if (typeof session.answers[question.id] === "string") input.value = session.answers[question.id];
+    input.addEventListener("input", () => {
+      if (normalized(input.value)) session.answers[question.id] = input.value;
+      else delete session.answers[question.id];
+      updateExamInPlace(items, session, index);
+      save();
+    });
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      if (index + 1 < items.length) examMove(index + 1);
+    });
+    const nextBtn = node("button", index + 1 < items.length ? "저장 후 다음" : "저장", "primary");
+    form.append(input, nextBtn);
+    app.append(form, node("p", "입력한 답은 자동 저장되며 제출 후 채점됩니다.", "muted"));
+  }
+
+  const nav = node("nav", undefined, "row split nav");
+  const previous = button("이전", () => examMove(index - 1));
+  previous.disabled = index === 0;
+  const next = button("다음", () => examMove(index + 1), "primary");
+  next.disabled = index + 1 === items.length;
+  nav.append(previous, next);
+  if (index + 1 === items.length) nav.append(button("제출하기", () => confirmSubmitExam(items), "primary"));
+  const hint = node("p", undefined, "kbd-hint");
+  hint.innerHTML = "<kbd>1</kbd>~<kbd>4</kbd> 보기 선택 · <kbd>←</kbd><kbd>→</kbd> 이전/다음";
+  nav.append(hint);
+  app.append(nav);
+
+  const details = node("details", undefined, "panel");
+  details.open = showGrid;
+  details.addEventListener("toggle", () => {
+    if (details.isConnected) showGrid = details.open;
+  });
+  details.append(node("summary", `문제 번호로 이동 (안 푼 문제 ${items.length - answeredCount}개)`));
+  details.append(node("p", "실선: 풀이 완료 · 점선: 안 품", "muted exam-legend"));
+  const grid = node("div", undefined, "grid");
+  items.forEach((item, pos) => {
+    const done = isExamAnswered(item, session.answers[item.id]);
+    const target = button(String(pos + 1), () => examMove(pos), done ? "exam-done" : "exam-blank");
+    target.setAttribute("aria-label", `${pos + 1}번, ${done ? "풀이 완료" : "안 품"}`);
+    if (pos === index) target.setAttribute("aria-current", "step");
+    grid.append(target);
+  });
+  details.append(grid);
+  app.append(details);
+}
+
+function confirmSubmitExam(items) {
+  if (!state.exam || examSubmitting) return;
+  const blank = items.length - examAnsweredCount(items, state.exam);
+  const message = blank
+    ? `안 푼 문제가 ${blank}개 있습니다. 지금 제출하고 채점할까요?`
+    : "모든 문제를 풀었습니다. 지금 제출하고 채점할까요?";
+  if (confirm(message)) submitExam(false);
+}
+
+async function submitExam(timedOut) {
+  const session = state.exam;
+  if (!session || examSubmitting) return;
+  examSubmitting = true;
+  clearInterval(examTimer);
+  examTimer = 0;
+  try {
+    const items = session.ids.map(id => questions.get(id)).filter(Boolean);
+    const graded = {};
+    const badges = [];
+    let score = 0;
+    let answeredTotal = 0;
+    for (const q of items) {
+      const raw = session.answers[q.id];
+      if (!isExamAnswered(q, raw)) continue;
+      answeredTotal += 1;
+      const correct = q.type === "mc"
+        ? q.answer === raw
+        : q.accept.some(answer => normalized(answer) === normalized(raw));
+      graded[q.id] = { value: raw, correct };
+      if (correct) {
+        score += 1;
+        delete state.wrong[q.id];
+      } else {
+        state.wrong[q.id] = true;
+      }
+      updateMastery(q, correct, badges);
+      updateSrs(q.id, correct); // 모의고사 결과도 오늘의 복습 일정에 반영
+    }
+
+    const g = game();
+    if (answeredTotal > 0) {
+      const day = today();
+      g.answered += answeredTotal;
+      g.correct += score;
+      g.days[day] = (g.days[day] || 0) + answeredTotal;
+      g.xp += score * 10 + (answeredTotal - score) * 2;
+      if (score > 0) unlock("first", badges);
+      if (g.days[day] >= 50) unlock("day50", badges);
+      if (g.days[day] >= 100) unlock("day100", badges);
+      const streak = streakDays();
+      if (streak >= 3) unlock("streak3", badges);
+      if (streak >= 7) unlock("streak7", badges);
+      for (const n of [100, 500, 1000, 2000]) if (g.correct >= n) unlock(`c${n}`, badges);
+    }
+
+    let elapsedSec = Math.max(0, Math.round((Date.now() - session.startedAt) / 1000));
+    if (session.limitMin > 0) {
+      elapsedSec = timedOut ? session.limitMin * 60 : Math.min(elapsedSec, session.limitMin * 60);
+    }
+    const total = items.length;
+    const record = {
+      id: `exam-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      at: Date.now(),
+      scopeLabel: session.scopeLabel,
+      limitMin: session.limitMin,
+      elapsedSec,
+      timedOut: Boolean(timedOut),
+      ids: session.ids,
+      answers: graded,
+      score,
+      total,
+      grade: gradeOf(score, total),
+    };
+    state.exams = [record, ...(state.exams ?? [])].slice(0, 10);
+    state.exam = null;
+    examResultFilter = "all";
+    await go({ screen: "exam-result", id: record.id });
+    if (timedOut) toast("⏰ 제한 시간이 종료되어 자동 제출되었습니다.");
+    if (record.grade === "S" || record.grade === "A") { confetti(180); sfx.level(); }
+    else sfx.badge();
+    badges.forEach(([, icon, name], i) => setTimeout(() => { toast(`${icon} 업적 달성: ${name}`); sfx.badge(); }, 450 + i * 450));
+  } finally {
+    examSubmitting = false;
+  }
+}
+
+function examResultScreen(examId) {
+  const record = (state.exams ?? []).find(item => item.id === examId);
+  if (!record) { examSetupScreen(); return; }
+  title("📝 모의고사 결과", "");
+  const nav = node("div", undefined, "row");
+  nav.append(button("모의고사 목록", () => go({ screen: "exam-setup" })), button("회차 목록", () => go({ screen: "home" })));
+  app.append(nav);
+
+  const pct = Math.round(100 * record.score / (record.total || 1));
+  const wrap = node("div", undefined, "stamp-wrap");
+  wrap.append(
+    node("div", record.grade, `stamp grade-${record.grade}`),
+    node("h2", `점수 ${record.score}/${record.total} (${pct}%)`),
+    node("p", `${record.scopeLabel} · 소요 ${formatDuration(record.elapsedSec)}${record.timedOut ? " · 시간 만료 자동 제출" : ""}`, "muted")
+  );
+  app.append(wrap);
+
+  const items = record.ids.map(id => questions.get(id)).filter(Boolean);
+  const wrongAnswered = items.filter(q => record.answers[q.id] && !record.answers[q.id].correct);
+  const wrongOrBlank = items.filter(q => !record.answers[q.id]?.correct);
+  if (wrongAnswered.length) {
+    app.append(node("p", `틀린 문제 ${wrongAnswered.length}개가 오답 노트에 추가되었습니다.`, "muted"));
+  }
+  const actions = node("div", undefined, "row");
+  actions.append(button("새 모의고사", () => go({ screen: "exam-setup" }), "primary"));
+  if (wrongOrBlank.length) actions.append(button("틀린 문제 다시 풀기", () => startReview(wrongOrBlank)));
+  actions.append(button("📊 통계", () => go({ screen: "stats" })));
+  app.append(actions);
+
+  const perBook = new Map();
+  for (const q of items) {
+    const bid = bookIdOf(q);
+    if (!perBook.has(bid)) perBook.set(bid, { total: 0, correct: 0 });
+    const entry = perBook.get(bid);
+    entry.total += 1;
+    if (record.answers[q.id]?.correct) entry.correct += 1;
+  }
+  app.append(node("h2", "권별 정답 수"));
+  const bookListBox = node("div", undefined, "stat-books");
+  for (const book of books) {
+    const entry = perBook.get(book.id);
+    if (!entry) continue;
+    const bookPct = Math.round(100 * entry.correct / entry.total);
+    const card = node("div", undefined, "panel");
+    const head = node("div", undefined, "stat-book-head");
+    head.append(node("strong", book.book), node("span", `${entry.correct}/${entry.total} (${bookPct}%)`));
+    const meter = node("div", undefined, "stat-meter");
+    const fill = node("i", undefined, bookPct < 60 ? "low" : bookPct >= 85 ? "high" : "");
+    fill.style.width = `${bookPct}%`;
+    meter.append(fill);
+    card.append(head, meter);
+    bookListBox.append(card);
+  }
+  app.append(bookListBox);
+
+  app.append(node("h2", "문항별 해설"));
+  const filterRow = node("div", undefined, "exam-opts");
+  for (const [id, label] of [
+    ["all", `전체 (${items.length})`],
+    ["wrong", `틀림·미응답 (${wrongOrBlank.length})`],
+    ["right", `맞힘 (${record.score})`]
+  ]) {
+    const pill = button(label, () => { examResultFilter = id; render(); });
+    pill.setAttribute("aria-pressed", String(examResultFilter === id));
+    filterRow.append(pill);
+  }
+  app.append(filterRow);
+
+  const list = node("ul");
+  items.forEach((q, idx) => {
+    const ans = record.answers[q.id];
+    const ok = Boolean(ans?.correct);
+    if (examResultFilter === "wrong" && ok) return;
+    if (examResultFilter === "right" && !ok) return;
+
+    const card = node("li", undefined, "panel exam-review-item");
+    const top = node("div", undefined, "row split");
+    top.append(
+      node("span", `${idx + 1}번 · ${q.book} ${q.num}번`, "muted"),
+      node("span", !ans ? "미응답" : ok ? "정답" : "오답", `badge ${!ans ? "" : ok ? "right" : "wrong"}`)
+    );
+    const correctText = q.type === "mc" ? `${q.answer}. ${q.choices[q.answer - 1]}` : q.answer;
+    const myText = !ans ? "미응답"
+      : q.type === "mc" ? `${ans.value}. ${q.choices[ans.value - 1]}` : String(ans.value);
+    card.append(top, node("p", q.question, "exam-review-q"));
+    if (!ok) card.append(node("p", `내 답: ${myText}`, ans ? "wrong" : "muted"));
+    card.append(node("p", `정답: ${correctText}`, "right"), node("p", q.explanation));
+    if (q.refs?.length) references(q, card, `exam-ref-${idx}`);
+    list.append(card);
+  });
+  app.append(list);
+}
+
+function recentDays(count) {
+  const days = game().days;
+  const out = [];
+  const d = new Date();
+  d.setDate(d.getDate() - (count - 1));
+  for (let i = 0; i < count; i++) {
+    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    out.push({ key, label: i === count - 1 ? "오늘" : `${d.getMonth() + 1}/${d.getDate()}`, count: days[key] || 0 });
+    d.setDate(d.getDate() + 1);
+  }
+  return out;
+}
+
+function bookAccuracyList() {
+  return books.map((book, order) => {
+    const attempted = book.questionIds.filter(id => typeof state.mastery[id] === "boolean").length;
+    const correct = book.questionIds.filter(id => state.mastery[id] === true).length;
+    return {
+      book, order, attempted, correct,
+      total: book.questionIds.length,
+      pct: attempted ? Math.round(100 * correct / attempted) : null,
+    };
+  });
+}
+
+function statsScreen() {
+  title("📊 통계");
+  const g = game();
+  const totalSolved = g.answered;
+  const totalCorrect = Math.min(g.correct, g.answered);
+  const overallPct = totalSolved ? Math.round(100 * totalCorrect / totalSolved) : 0;
+
+  const perBook = bookAccuracyList();
+  const totalAll = perBook.reduce((sum, b) => sum + b.total, 0);
+  const attemptedUnique = perBook.reduce((sum, b) => sum + b.attempted, 0);
+  const masteredUnique = perBook.reduce((sum, b) => sum + b.correct, 0);
+
+  const hero = node("section", undefined, "hero");
+  const stats = node("div", undefined, "stats");
+  for (const [value, label] of [
+    [`${totalSolved}`, "전체 푼 문제"],
+    [totalSolved ? `${overallPct}%` : "—", "전체 정답률"],
+    [`${masteredUnique}/${totalAll}`, "정복한 문제"]
+  ]) {
+    const cell = node("div");
+    cell.append(node("b", value), node("span", label));
+    stats.append(cell);
+  }
+  hero.append(
+    node("p", "누적 학습 통계", "title"),
+    node("p", `정답 ${totalCorrect}/${totalSolved} · 응시 고유 문제 ${attemptedUnique}개`, "sub"),
+    stats
+  );
+  app.append(hero);
+
+  const attemptedBooks = perBook.filter(b => b.attempted > 0)
+    .sort((a, b) => (a.correct / a.attempted) - (b.correct / b.attempted) ||
+                    (b.attempted - b.correct) - (a.attempted - a.correct) ||
+                    a.order - b.order);
+  const unattemptedBooks = perBook.filter(b => b.attempted === 0);
+
+  if (attemptedBooks.length) {
+    const weakest = attemptedBooks[0];
+    app.append(button(`약한 권 바로 풀기 · ${weakest.book.book} (${weakest.pct}%)`, () => {
+      bookRecord(weakest.book).tab = "quiz";
+      openBook(weakest.book);
+    }, "primary stat-weak-btn"));
+  } else {
+    app.append(button("📚 권별 공부 시작하기", () => go({ screen: "books" }), "primary stat-weak-btn"));
+  }
+
+  app.append(node("h2", "최근 14일 풀이"));
+  const days = recentDays(14);
+  const sum14 = days.reduce((sum, d) => sum + d.count, 0);
+  const maxDay = Math.max(DAILY_GOAL, ...days.map(d => d.count));
+  const dayPanel = node("section", undefined, "panel");
+  dayPanel.append(node("p", `최근 14일 총 ${sum14}문제 · 일일 목표 ${DAILY_GOAL}문제`, "muted"));
+  const chart = node("div", undefined, "stat-days");
+  days.forEach((day, idx) => {
+    const cell = node("div", undefined, "stat-day");
+    cell.dataset.date = day.key;
+    cell.dataset.count = String(day.count);
+    cell.setAttribute("aria-label", `${day.key} ${day.count}문제`);
+    cell.title = `${day.key}: ${day.count}문제`;
+    const track = node("div", undefined, "stat-day-track");
+    const bar = node("div", undefined, day.count >= DAILY_GOAL ? "stat-day-bar goal" : day.count > 0 ? "stat-day-bar active" : "stat-day-bar");
+    bar.style.height = `${day.count ? Math.max(6, Math.round(100 * day.count / maxDay)) : 2}%`;
+    track.append(bar);
+    const labelText = idx === 0 || idx === 4 || idx === 9 || idx === 13 ? day.label : "";
+    cell.append(track, node("span", labelText, "stat-day-label"));
+    chart.append(cell);
+  });
+  dayPanel.append(chart);
+  app.append(dayPanel);
+
+  app.append(node("h2", "권별 정답률 (약한 권부터)"));
+  if (!attemptedBooks.length) {
+    app.append(node("p", "아직 푼 문제가 없습니다. 회차·권별 공부·모의고사를 풀면 권별 정답률이 표시됩니다.", "muted"));
+  } else {
+    const list = node("div", undefined, "stat-books");
+    for (const item of attemptedBooks) {
+      const row = button("", () => {
+        bookRecord(item.book).tab = "quiz";
+        openBook(item.book);
+      }, "stat-book-row");
+      row.dataset.bookId = item.book.id;
+      row.dataset.pct = String(item.pct);
+      const head = node("div", undefined, "stat-book-head");
+      head.append(node("strong", item.book.book), node("span", `${item.pct}% (${item.correct}/${item.attempted})`));
+      const meter = node("div", undefined, "stat-meter");
+      const fill = node("i", undefined, item.pct < 60 ? "low" : item.pct >= 85 ? "high" : "");
+      fill.style.width = `${item.pct}%`;
+      meter.append(fill);
+      row.append(head, meter);
+      list.append(row);
+    }
+    app.append(list);
+  }
+
+  if (unattemptedBooks.length) {
+    const rest = node("details", undefined, "panel");
+    rest.append(node("summary", `아직 안 푼 권 (${unattemptedBooks.length}권)`));
+    const grid = node("div", undefined, "stat-books");
+    for (const item of unattemptedBooks) {
+      const row = button("", () => {
+        bookRecord(item.book).tab = "quiz";
+        openBook(item.book);
+      }, "stat-book-row");
+      row.dataset.bookId = item.book.id;
+      const head = node("div", undefined, "stat-book-head");
+      head.append(node("strong", item.book.book), node("span", `0/${item.total}문제`));
+      row.append(head);
+      grid.append(row);
+    }
+    rest.append(grid);
+    app.append(rest);
+  }
+}
+/* ───── /exam ───── */
+
 function normalized(answer) {
   return answer.normalize("NFC").replace(/[\s,，·ㆍ・.．。()（）"'“”‘’「」『』]/gu, "");
 }
@@ -1840,6 +3604,7 @@ async function mark(question, record, value) {
   if (view.screen === "book") bookRecord(bookById.get(view.book)).answers[question.id] = record.answers[question.id];
   const fx = reward(question, correct);
   updateMastery(question, correct, fx.badges);
+  updateSrs(question.id, correct);
   record.lastPraise = correct ? PRAISE[Math.floor(Math.random() * PRAISE.length)] : "";
   record.lastGain = fx;
   record.lastId = question.id;
@@ -1872,6 +3637,7 @@ async function override(question, answered) {
   if (view.screen === "book") bookRecord(bookById.get(view.book)).answers[question.id] = answered;
   const fx = reward(question, true, { manual: true });
   updateMastery(question, true, fx.badges);
+  updateSrs(question.id, true);
   if (view.screen === "quiz") updateRoundScore(roundRecord(roundById.get(view.round)), fx.badges);
   await save();
   render();
@@ -1981,10 +3747,12 @@ function quiz(items, record, label, finish, heading = title) {
   const badges = node("div", undefined, "row");
   badges.append(node("span", question.testament === "OT" ? "구약" : "신약", "badge"));
   if (question.grade) badges.append(node("span", `${question.grade}등급`, "badge"));
+  badges.append(starButton(question.id));
   app.append(badges, node("h2", question.question, "question-text"));
   questionForm(question, record);
 
   async function move(target) {
+    if (!await slideQuizOut(target - index)) return;
     record.index = target;
     await save();
     render();
@@ -2020,6 +3788,7 @@ function quiz(items, record, label, finish, heading = title) {
   });
   details.append(grid);
   app.append(details);
+  setupQuizGesture({ index, total: items.length, answered: Boolean(record.answers[question.id]), move });
 }
 
 /* ───────────── ⚡ 60초 번개 퀴즈 ───────────── */
@@ -2201,7 +3970,7 @@ document.addEventListener("keydown", event => {
     if (event.key === "ArrowRight" && clickButton("😎 알아요")) event.preventDefault();
     return;
   }
-  if (!["quiz", "review", "speed", "book"].includes(screen)) return;
+  if (!["quiz", "review", "speed", "book", "srs", "star-quiz", "exam"].includes(screen)) return;
   if (/^[1-4]$/.test(event.key)) {
     if (event.repeat) return;
     const option = app.querySelectorAll(".choices button")[Number(event.key) - 1];
@@ -2244,6 +4013,10 @@ function render() {
     bookScreen(bookById.get(view.book));
   } else if (view.screen === "review" && view.ids?.length && view.ids.every(id => questions.has(id))) {
     quiz(view.ids.map(id => questions.get(id)), view, reviewTitle, () => go({ screen: "wrong" }));
+  } else if (renderReviewScreen()) {
+    // review 화면은 renderReviewScreen에서 처리한다.
+  } else if (examRender()) {
+    return;
   } else {
     home();
   }
