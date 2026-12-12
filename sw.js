@@ -1,7 +1,7 @@
 const scope = self.registration.scope;
 const cachePrefix = "bible-quiz-" + encodeURIComponent(new URL(scope).pathname) + ":";
-const cacheName = cachePrefix + "46772eca3f3ab078";
-const assets = ["index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png"]
+const cacheName = cachePrefix + "d42a262ea643d8e2";
+const assets = ["index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "hero.webp"]
   .map(path => new URL(path, scope).href);
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(assets)).then(() => self.skipWaiting()));

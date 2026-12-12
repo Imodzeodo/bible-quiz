@@ -1187,6 +1187,266 @@ body { touch-action: pan-y pinch-zoom; }
   100% { opacity: 0; transform: translate3d(0, -36%, 0); }
 }
 
+/* ───── opening & home-cover ───── */
+.home-cover {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  margin: var(--space-sm) 0 var(--space-base);
+  min-height: 18.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  background: #190e14;
+  border: 1px solid color-mix(in srgb, var(--hairline) 75%, transparent);
+  box-shadow: var(--shadow-float);
+}
+.home-cover-media {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.home-cover-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  transform-origin: center top;
+  will-change: transform;
+  /* 그림 아래 끝이 어두운 바탕으로 스며들게 해 경계선을 없앤다. */
+  -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 72%, transparent 100%);
+  animation: cover-ken-burns 24s ease-in-out infinite alternate;
+}
+@keyframes cover-ken-burns {
+  from { transform: scale(1); }
+  to { transform: scale(1.06); }
+}
+.home-cover-scrim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(to bottom, rgb(25 14 20 / 0) 34%, rgb(25 14 20 / .55) 56%, rgb(25 14 20 / .92) 72%, #190e14 82%);
+}
+.home-cover-body {
+  position: relative;
+  z-index: 1;
+  padding: 9.75rem var(--space-lg) var(--space-lg);
+}
+.home-cover h1 {
+  margin: 0;
+  color: var(--on-dark);
+  font-size: clamp(var(--text-display-lg), 6vw, var(--text-display-xl));
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-shadow: 0 2px 12px rgb(0 0 0 / .38);
+}
+.home-cover-sub {
+  margin: var(--space-xs) 0 var(--space-base);
+  color: rgb(255 255 255 / .9);
+  font-size: var(--text-body-sm);
+  line-height: 1.45;
+  text-shadow: 0 1px 8px rgb(0 0 0 / .32);
+}
+.home-cover-cta {
+  width: 100%;
+  max-width: 18rem;
+  min-height: 48px;
+  padding: 12px 24px;
+  border-radius: var(--radius-full);
+  font-weight: 600;
+  box-shadow: 0 4px 14px rgb(0 0 0 / .28);
+}
+.bigbtns .big-wide { grid-column: 1 / -1; }
+@media (min-width: 520px) {
+  .home-cover { min-height: 21rem; }
+  .home-cover-img { height: 100%; object-fit: cover; object-position: center 22%; }
+  .home-cover-body { padding-top: 11.5rem; }
+}
+
+.opening-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  padding: var(--space-lg);
+  background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--primary) 34%, #261019) 0%, #1a0d13 58%, #0f080b 100%);
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  will-change: transform, opacity, clip-path;
+  animation: opening-curtain .5s cubic-bezier(.4, 0, .2, 1) 1.45s forwards;
+}
+.opening-overlay.opening-short {
+  animation: opening-curtain .4s cubic-bezier(.4, 0, .2, 1) .95s forwards;
+}
+@keyframes opening-curtain {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    clip-path: inset(0 0 0% 0);
+    -webkit-clip-path: inset(0 0 0% 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, -24px, 0);
+    clip-path: inset(0 0 100% 0);
+    -webkit-clip-path: inset(0 0 100% 0);
+  }
+}
+.opening-stage {
+  position: relative;
+  width: min(100%, 26rem);
+  display: grid;
+  justify-items: center;
+  gap: var(--space-lg);
+  text-align: center;
+}
+.opening-glow {
+  position: absolute;
+  width: 120%;
+  aspect-ratio: 1;
+  top: -18%;
+  left: -10%;
+  border-radius: var(--radius-full);
+  pointer-events: none;
+  background: radial-gradient(circle, color-mix(in srgb, var(--primary) 65%, #ffe0b2) 0%, color-mix(in srgb, var(--primary) 32%, transparent) 42%, transparent 70%);
+  will-change: transform, opacity;
+  animation: opening-glow 1.35s cubic-bezier(.22, 1, .36, 1) forwards;
+}
+.opening-short .opening-glow { animation-duration: .9s; }
+@keyframes opening-glow {
+  0% { opacity: 0; transform: scale(.45); }
+  45% { opacity: .78; transform: scale(1.06); }
+  100% { opacity: .42; transform: scale(1.18); }
+}
+.opening-art {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: 0 20px 48px rgb(0 0 0 / .48);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--primary) 65%, #2b1018), #190e14);
+}
+.opening-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(to bottom, rgb(25 14 20 / 0) 55%, rgb(15 8 11 / .45) 100%);
+}
+.opening-img-sharp, .opening-img-blur {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  will-change: transform, opacity;
+}
+.opening-img-sharp {
+  animation: opening-reveal .85s cubic-bezier(.16, 1, .3, 1) forwards;
+}
+.opening-img-blur {
+  filter: blur(10px);
+  animation: opening-unblur .8s ease-out forwards;
+}
+.opening-short .opening-img-sharp { animation-duration: .58s; }
+.opening-short .opening-img-blur { animation-duration: .55s; }
+@keyframes opening-reveal {
+  0% { opacity: .22; transform: scale(1.15); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes opening-unblur {
+  0% { opacity: .95; transform: scale(1.15); }
+  100% { opacity: 0; transform: scale(1.03); }
+}
+.opening-sparks {
+  position: absolute;
+  inset: -8% -4% 26%;
+  pointer-events: none;
+}
+.opening-spark {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--s, 5px);
+  height: var(--s, 5px);
+  border-radius: var(--radius-full);
+  background: var(--c, #fff5d6);
+  box-shadow: 0 0 10px 2px rgb(255 236 179 / .65);
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: opening-spark 1.15s cubic-bezier(.22, 1, .36, 1) var(--d, 0ms) forwards;
+}
+.opening-short .opening-spark { animation-duration: .8s; }
+@keyframes opening-spark {
+  0% { opacity: 0; transform: translate3d(0, 10px, 0) scale(.35); }
+  35% { opacity: .95; transform: translate3d(calc(var(--dx, 0px) * .45), calc(var(--dy, -18px) * .45), 0) scale(1.15); }
+  100% { opacity: 0; transform: translate3d(var(--dx, 0px), var(--dy, -18px), 0) scale(.5); }
+}
+.opening-title {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  color: var(--on-dark);
+  font-size: clamp(1.625rem, 7vw, 2rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  text-shadow: 0 2px 16px rgb(0 0 0 / .42);
+}
+.opening-char {
+  display: inline-block;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: opening-char .42s cubic-bezier(.22, 1, .36, 1) calc(200ms + var(--i) * 45ms) forwards;
+}
+.opening-short .opening-char {
+  animation-duration: .3s;
+  animation-delay: calc(110ms + var(--i) * 32ms);
+}
+.opening-char.opening-space { width: .32em; }
+@keyframes opening-char {
+  0% { opacity: 0; transform: translate3d(0, 18px, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+.opening-sub {
+  margin: calc(-1 * var(--space-sm)) 0 0;
+  color: rgb(255 255 255 / .86);
+  font-size: var(--text-body-sm);
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: opening-fade-up .45s ease-out .55s forwards;
+}
+.opening-short .opening-sub { animation-delay: .32s; animation-duration: .32s; }
+.opening-skip {
+  margin-top: var(--space-xs);
+  color: rgb(255 255 255 / .62);
+  font-size: var(--text-caption-sm);
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: opening-fade-up .35s ease-out .65s forwards;
+}
+.opening-short .opening-skip { animation-delay: .38s; }
+@keyframes opening-fade-up {
+  0% { opacity: 0; transform: translate3d(0, 10px, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@media (prefers-color-scheme: dark) {
+  .home-cover { border-color: var(--hairline); }
+  .home-cover-scrim {
+    background: linear-gradient(to bottom, rgb(20 11 16 / 0) 34%, rgb(20 11 16 / .58) 56%, rgb(20 11 16 / .94) 72%, #140b10 82%);
+  }
+  .opening-overlay {
+    background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--primary) 24%, #180b11) 0%, #11090d 60%, #090608 100%);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
@@ -1756,7 +2016,37 @@ function resetRound(round) {
 }
 
 function home() {
-  title("신대원 성경 퀴즈", "");
+  const inProgress = rounds.find(round => {
+    const done = counts(round.questions, state.rounds[round.id]?.answers ?? {}).total;
+    return done > 0 && done < round.questions.length;
+  }) || rounds.find(round => !counts(round.questions, state.rounds[round.id]?.answers ?? {}).total);
+  const started = inProgress ? counts(inProgress.questions, state.rounds[inProgress.id]?.answers ?? {}).total > 0 : false;
+
+  const cover = node("section", undefined, "home-cover");
+  const media = node("div", undefined, "home-cover-media");
+  media.setAttribute("aria-hidden", "true");
+  const img = document.createElement("img");
+  img.className = "home-cover-img";
+  img.alt = "";
+  img.decoding = "async";
+  img.addEventListener("error", () => img.remove());
+  img.src = "./hero.webp";
+  media.append(img);
+  const scrim = node("div", undefined, "home-cover-scrim");
+  scrim.setAttribute("aria-hidden", "true");
+  const body = node("div", undefined, "home-cover-body");
+  const heading = node("h1", "신대원 성경 퀴즈");
+  heading.tabIndex = -1;
+  const sub = node("p", `${books.length}권, ${roundQuestions.length.toLocaleString()}문제. 오늘 한 걸음.`, "home-cover-sub");
+  body.append(heading, sub);
+  if (inProgress) {
+    body.append(button(started ? `▶ ${inProgress.label} 계속` : "▶ 시작하기", () => openRound(inProgress), "primary home-cover-cta"));
+  } else if (rounds.length) {
+    body.append(button("▶ 결과 보기", () => openRound(rounds[0]), "primary home-cover-cta"));
+  }
+  cover.append(media, scrim, body);
+  app.append(cover);
+
   for (const notice of notices) app.append(node("p", notice, "muted"));
   const totals = rounds.reduce((sum, round) => {
     const score = counts(round.questions, state.rounds[round.id]?.answers ?? {});
@@ -1782,15 +2072,7 @@ function home() {
   app.append(hero);
 
   const big = node("div", undefined, "bigbtns");
-  const inProgress = rounds.find(round => {
-    const done = counts(round.questions, state.rounds[round.id]?.answers ?? {}).total;
-    return done > 0 && done < round.questions.length;
-  }) || rounds.find(round => !counts(round.questions, state.rounds[round.id]?.answers ?? {}).total);
-  if (inProgress) {
-    const started = counts(inProgress.questions, state.rounds[inProgress.id]?.answers ?? {}).total > 0;
-    big.append(button(`▶ ${inProgress.label} ${started ? "계속" : "시작"}`, () => openRound(inProgress), "primary"));
-  }
-  big.append(button(`⚡ 60초 번개 퀴즈${g.speedBest ? ` (최고 ${g.speedBest})` : ""}`, () => startSpeed(), "zap"));
+  big.append(button(`⚡ 60초 번개 퀴즈${g.speedBest ? ` (최고 ${g.speedBest})` : ""}`, () => startSpeed(), "zap big-wide"));
   big.append(button("📚 권별 공부", () => go({ screen: "books" }), "book-launch"));
   big.append(srsLaunchButton());
   examHomeButtons(big);
@@ -4514,9 +4796,105 @@ if (["http:", "https:"].includes(location.protocol)) {
     });
   }
 }
+const openingSessionKey = "bibleQuiz.opening.v1";
+const OPENING_SPARKS = [
+  ["10%", "28%", "0ms", "-10px", "-24px", "5px", "#fff5d6"],
+  ["18%", "16%", "120ms", "8px", "-28px", "6px", "#ffffff"],
+  ["27%", "32%", "220ms", "-12px", "-20px", "4px", "#ffe0b2"],
+  ["35%", "12%", "80ms", "6px", "-26px", "6px", "#ffffff"],
+  ["44%", "24%", "280ms", "-6px", "-30px", "5px", "#ffd1da"],
+  ["50%", "10%", "160ms", "0px", "-28px", "7px", "#fff5d6"],
+  ["57%", "22%", "320ms", "8px", "-24px", "5px", "#ffffff"],
+  ["66%", "13%", "100ms", "-8px", "-26px", "6px", "#ffe0b2"],
+  ["74%", "30%", "240ms", "12px", "-22px", "4px", "#ffffff"],
+  ["82%", "18%", "180ms", "10px", "-28px", "6px", "#fff5d6"],
+  ["89%", "34%", "300ms", "14px", "-20px", "5px", "#ffd1da"],
+  ["23%", "44%", "360ms", "-8px", "-18px", "4px", "#ffffff"],
+  ["62%", "40%", "340ms", "6px", "-20px", "5px", "#fff5d6"],
+  ["78%", "45%", "390ms", "10px", "-16px", "4px", "#ffffff"],
+];
+
+function shouldShowOpening() {
+  if (isReducedMotion()) return false;
+  const force = new URLSearchParams(location.search).get("opening") === "1";
+  if (!force && navigator.webdriver) return false;
+  try {
+    if (sessionStorage.getItem(openingSessionKey)) return false;
+  } catch {}
+  return true;
+}
+
+function maybeRunOpening() {
+  if (!shouldShowOpening()) return;
+  try { sessionStorage.setItem(openingSessionKey, "1"); } catch {}
+  const short = view.screen !== "home";
+  const overlay = node("div", undefined, `opening-overlay${short ? " opening-short" : ""}`);
+  overlay.id = "opening-overlay";
+  overlay.setAttribute("aria-hidden", "true");
+
+  const stage = node("div", undefined, "opening-stage");
+  const glow = node("div", undefined, "opening-glow");
+  const art = node("div", undefined, "opening-art");
+  for (const cls of ["opening-img-sharp", "opening-img-blur"]) {
+    const img = document.createElement("img");
+    img.className = cls;
+    img.alt = "";
+    img.decoding = "async";
+    img.addEventListener("error", () => img.remove());
+    img.src = "./hero.webp";
+    art.append(img);
+  }
+  const sparks = node("div", undefined, "opening-sparks");
+  for (const [x, y, d, dx, dy, s, c] of OPENING_SPARKS) {
+    const dot = node("span", undefined, "opening-spark");
+    dot.style.cssText = `--x:${x};--y:${y};--d:${d};--dx:${dx};--dy:${dy};--s:${s};--c:${c}`;
+    sparks.append(dot);
+  }
+  art.append(sparks);
+
+  const titleEl = node("div", undefined, "opening-title");
+  [..."신대원 성경 퀴즈"].forEach((ch, idx) => {
+    const span = node("span", ch === " " ? "\u00a0" : ch, ch === " " ? "opening-char opening-space" : "opening-char");
+    span.style.setProperty("--i", String(idx));
+    titleEl.append(span);
+  });
+  const sub = node("p", `${books.length}권, ${roundQuestions.length.toLocaleString()}문제. 오늘 한 걸음.`, "opening-sub");
+  const skip = node("span", "탭하여 건너뛰기", "opening-skip");
+  stage.append(glow, art, titleEl, sub, skip);
+  overlay.append(stage);
+
+  let done = false;
+  let timer = 0;
+  const onKey = event => {
+    if (event.key === "Escape" || event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      dismiss();
+    }
+  };
+  const dismiss = () => {
+    if (done) return;
+    done = true;
+    clearTimeout(timer);
+    window.removeEventListener("keydown", onKey);
+    overlay.remove();
+  };
+  overlay.addEventListener("click", event => {
+    event.preventDefault();
+    event.stopPropagation();
+    dismiss();
+  });
+  window.addEventListener("keydown", onKey);
+  overlay.addEventListener("animationend", event => {
+    if (event.target === overlay && event.animationName === "opening-curtain") dismiss();
+  });
+  timer = setTimeout(dismiss, short ? 1450 : 2050);
+  document.body.append(overlay);
+}
+
 if (migrated) save();
 history.replaceState({ view: historyView(view) }, "");
 render();
+maybeRunOpening();
 </script>
 </body>
 </html>
